@@ -6,6 +6,6 @@
    Find them in Supabase: Project Settings → API.
 */
 window.TCA_SUPABASE = {
-  url: "https://YOUR-PROJECT.supabase.co",
-  anonKey: "YOUR-ANON-KEY"
+  url: "https://zsoalwemreszgwirvtnj.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpzb2Fsd2VtcmVzemd3aXJ2dG5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDM1NjksImV4cCI6MjExMjIxOTU2OX0.GHuy0uOZb3afQD7Lh4IonHrFBv-5AFxremZARQam0Z4"
 };
