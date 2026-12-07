@@ -15,6 +15,7 @@
   const BIO_MAX = 160;
   const AVATAR_MAX_MB = 2;
   const VIEW_KEY = "tca-profile-view";
+  const PRESET_AVATARS = [1, 2, 3, 4, 5, 6].map((n) => `assets/avatars/avatar-${n}.svg`);
 
   let user = null;        // { id, email }
   let profile = null;     // { username, created_at, bio, avatar_url }
@@ -80,6 +81,28 @@
   const bioInput = $("#profile-bio-input");
   const bioCount = $("#profile-bio-count");
   let newAvatarFile = null;
+  let selectedPreset = null;
+
+  const renderPresets = () => {
+    const box = $("#avatar-presets");
+    if (!box) return;
+    box.innerHTML = PRESET_AVATARS.map((src, i) => `
+      <button type="button" class="avatar-preset" role="radio" aria-checked="${src === selectedPreset}"
+              aria-label="Default picture ${i + 1}" data-src="${src}">
+        <img src="${src}" alt="">
+      </button>`).join("");
+  };
+
+  $("#avatar-presets")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-src]");
+    if (!btn) return;
+    selectedPreset = btn.dataset.src;
+    newAvatarFile = null;
+    avatarInput.value = "";
+    setProfileError("avatar", "");
+    $("#profile-avatar-preview").innerHTML = `<img src="${selectedPreset}" alt="">`;
+    renderPresets();
+  });
 
   const setProfileError = (field, message) => {
     const el = profileForm.querySelector(`[data-for="${field}"]`);
@@ -90,7 +113,9 @@
 
   const openProfileEdit = () => {
     newAvatarFile = null;
+    selectedPreset = null;
     avatarInput.value = "";
+    renderPresets();
     bioInput.value = profile?.bio || "";
     bioCount.textContent = `${bioInput.value.length} / ${BIO_MAX}`;
     setProfileError("avatar", "");
@@ -115,6 +140,8 @@
       return;
     }
     newAvatarFile = file;
+    if (file) selectedPreset = null;
+    renderPresets();
     if (file) $("#profile-avatar-preview").innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`;
   });
 
@@ -133,7 +160,9 @@
     try {
       const update = { bio: bio || null };
 
-      if (newAvatarFile) {
+      if (selectedPreset) {
+        update.avatar_url = selectedPreset;
+      } else if (newAvatarFile) {
         const ext = ((newAvatarFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
         const path = `${user.id}/avatar-${Date.now()}.${ext}`;
         const { error: upErr } = await sb().storage

@@ -8,7 +8,7 @@
   const feed = document.getElementById("post-feed");
   if (!feed) return;
 
-  const { escapeHTML, formatDate, dateLine, excerpt, coverFor, placeholderStyle, avatarHTML } = window.TCA;
+  const { escapeHTML, formatDate, dateLine, excerpt, imagesFor, avatarHTML } = window.TCA;
   const COMMENT_MAX = 500;
 
   const icon = (path) =>
@@ -75,10 +75,14 @@
   const render = (id) => {
     const p = posts.get(id);
     const a = p.article;
-    const cover = coverFor(a);
-    const media = cover
-      ? `<img class="post-cover" src="${escapeHTML(cover)}" alt="" loading="lazy">`
-      : `<div class="post-cover post-cover--placeholder" style="${placeholderStyle(a.title)}" aria-hidden="true"><span>${escapeHTML((a.title || "?").charAt(0).toUpperCase())}</span></div>`;
+    const images = imagesFor(a);
+    // Posts with images show them; text-only posts show the article itself.
+    const preview = images.length ? 160 : 600;
+    const truncated = a.content.length > preview;
+    const media = images.length
+      ? `<div class="post-images${images.length > 1 ? " is-multi" : ""}">${images.slice(0, 4).map((src) =>
+          `<img src="${escapeHTML(src)}" alt="" loading="lazy">`).join("")}</div>`
+      : "";
 
     return `
     <article class="post-card" data-id="${escapeHTML(id)}">
@@ -89,10 +93,11 @@
           <div class="muted small">${escapeHTML(dateLine(a))}</div>
         </div>
       </header>
-      ${media}
       <div class="post-body">
         <h3 class="post-title"><a href="articles.html#${escapeHTML(id)}">${escapeHTML(a.title)}</a></h3>
-        <p class="post-excerpt">${escapeHTML(excerpt(a.content, 220))}</p>
+        ${media}
+        <p class="post-excerpt">${escapeHTML(excerpt(a.content, preview))}</p>
+        ${truncated ? `<a class="post-more" href="articles.html#${escapeHTML(id)}">Read more</a>` : ""}
       </div>
       <div class="post-actions">
         <button type="button" class="post-btn${p.liked ? " is-active" : ""}" data-action="like" aria-pressed="${p.liked}">

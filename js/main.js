@@ -53,7 +53,11 @@
     ? `<img class="avatar ${size}" src="${escapeHTML(url)}" alt="" loading="lazy">`
     : `<span class="avatar avatar--initial ${size}" aria-hidden="true">${escapeHTML((name || "?").charAt(0).toUpperCase())}</span>`;
 
-  window.TCA = { escapeHTML, formatDate, dateLine, excerpt, coverFor, placeholderStyle, avatarHTML };
+  const imagesFor = (a) => (Array.isArray(a.attachments) ? a.attachments : [])
+    .filter((f) => IMAGE_EXT.test(f.name || ""))
+    .map((f) => f.url);
+
+  window.TCA = { escapeHTML, formatDate, dateLine, excerpt, coverFor, imagesFor, placeholderStyle, avatarHTML };
 
   /* ---------- Theme ---------- */
   const systemPrefersDark = () =>
