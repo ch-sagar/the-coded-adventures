@@ -1,0 +1,94 @@
+-- The Coded Adventures: database schema
+-- Run once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
+-- Safe to re-run for the policies if you adjust them (drop and recreate them first).
+
+-- ---------------------------------------------------------------
+-- Profiles: one row per user, holds the public username
+-- ---------------------------------------------------------------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  username text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
+  created_at timestamptz not null default now()
+);
+
+-- Create a profile automatically when someone registers.
+-- The username comes from the sign-up form (raw_user_meta_data.username).
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, username)
+  values (new.id, lower(new.raw_user_meta_data ->> 'username'));
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ---------------------------------------------------------------
+-- Articles: anyone can read, only logged-in users can publish
+-- ---------------------------------------------------------------
+create table if not exists public.articles (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references public.profiles (id) on delete cascade,
+  author_username text not null,
+  title text not null check (char_length(title) between 1 and 200),
+  content text not null check (char_length(content) between 1 and 2000),
+  attachments jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------
+-- Row Level Security
+-- ---------------------------------------------------------------
+alter table public.profiles enable row level security;
+alter table public.articles enable row level security;
+
+-- Profiles: usernames are public; users can only create their own row (the trigger does this)
+drop policy if exists "profiles are public" on public.profiles;
+create policy "profiles are public"
+  on public.profiles for select
+  using (true);
+
+-- Articles: anyone (logged in or not) can read
+drop policy if exists "articles are public" on public.articles;
+create policy "articles are public"
+  on public.articles for select
+  using (true);
+
+-- Articles: logged-in users can publish, only as themselves and with their own username
+drop policy if exists "logged-in users publish as themselves" on public.articles;
+create policy "logged-in users publish as themselves"
+  on public.articles for insert
+  to authenticated
+  with check (
+    auth.uid() = author_id
+    and author_username = (select p.username from public.profiles p where p.id = auth.uid())
+  );
+
+-- ---------------------------------------------------------------
+-- Storage: attachments bucket (public read, logged-in upload into own folder)
+-- ---------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('attachments', 'attachments', true)
+on conflict (id) do nothing;
+
+drop policy if exists "attachments are viewable" on storage.objects;
+create policy "attachments are viewable"
+  on storage.objects for select
+  using (bucket_id = 'attachments');
+
+drop policy if exists "logged-in users upload to own folder" on storage.objects;
+create policy "logged-in users upload to own folder"
+  on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'attachments'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );

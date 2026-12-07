@@ -18,25 +18,5 @@
       "type": "Reading",
       "url": "https://www.youtube.com/@TheCodedAdventures"
     }
-  ],
-  "articles": [
-    {
-      "title": "Why every coder should learn to explain their work",
-      "excerpt": "Writing is a debugging tool. A short note on why explaining your code out loud exposes the gaps you missed.",
-      "date": "2026-11-20",
-      "url": "#"
-    },
-    {
-      "title": "Starting a side business with a 3D printer",
-      "excerpt": "Notes on turning a hobby into a product line, without spending money you do not have yet.",
-      "date": "2026-11-02",
-      "url": "#"
-    },
-    {
-      "title": "Three habits of a low-maintenance tech stack",
-      "excerpt": "Fewer moving parts, boring defaults and documentation you will actually read in six months.",
-      "date": "2026-10-14",
-      "url": "#"
-    }
   ]
 }

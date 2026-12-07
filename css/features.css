@@ -148,3 +148,29 @@
 @media (max-width: 575.98px) {
   .modal-footer .btn { flex: 1 1 auto; }
 }
+
+/* ---------- Articles (from the database) ---------- */
+button.article-item {
+  width: 100%;
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  text-align: left;
+  color: var(--tca-text);
+  font: inherit;
+  cursor: pointer;
+}
+button.article-item:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+button.article-item:focus-visible { outline: 2px solid var(--tca-text); outline-offset: -2px; }
+.article-meta { font-size: .88rem; margin-bottom: .4rem !important; }
+.read-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--tca-text);
+}
+.file-list a { color: var(--tca-text); text-decoration: underline; text-underline-offset: 3px; }
+.form-text { color: var(--tca-muted); font-size: .8rem; }
+.modal-content .form-status { margin: 0 0 1rem; }

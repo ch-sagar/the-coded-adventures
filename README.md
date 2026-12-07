@@ -1,83 +1,93 @@
-# The Coded Adventure (TCA) — Website
+# The Coded Adventures: website
 
-A low-maintenance, minimal site built with HTML, CSS, JavaScript and Bootstrap 5.
-No build step, no framework, no server. Dark and light mode included.
+Minimal, black-and-white site built with HTML, CSS, JavaScript, Bootstrap 5 and Supabase (free tier).
+No build step. Hosted on GitHub Pages.
+
+- Anyone can read articles and resources.
+- Users register with a username, log in, and publish articles with that username as author.
+- Dark / light switch in the header.
 
 ## Structure
 
 ```
-tca-website/
-├── index.html          # home: hero, resources, articles (+ add button), community
-├── register.html       # registration page
-├── login.html          # log-in page
-├── css/style.css       # black-and-white design tokens for light/dark + styling
-├── css/features.css    # theme switch, add-article button and modal, auth pages
-├── js/main.js          # theme switch + renders content from JSON (every page)
-├── js/compose.js       # add-article form: validation, counters, attachments
-├── js/auth.js          # register/log-in forms and header state (placeholder, see below)
-├── data/content.json   # ← edit this to add resources and articles
-└── assets/
-    ├── logo-icon.png       # laptop icon (hero, footer, favicon); transparent PNG
-    └── logo-mountain.png   # mountain mark (header); transparent PNG
+index.html            home: hero, resources, articles, + button, community
+register.html         create account (username, email, password)
+login.html            log in
+css/style.css         black-and-white design tokens, light and dark
+css/features.css      switch, add-article button, modals, auth pages
+js/config.js          ← paste your Supabase URL and anon key here
+js/backend.js         creates the Supabase client
+js/auth.js            register, log in, log out, header state
+js/compose.js         add-article form (logged-in only)
+js/main.js            theme, resources, article list and read popup
+data/content.json     resources (edit to add or change)
+supabase/schema.sql   database tables, security rules and file storage
+assets/               logos
 ```
 
-## Adding content
+## One-time setup
 
-Open `data/content.json` and add an entry to `resources` or `articles`.
+### 1. Create the Supabase project
+1. Sign up at supabase.com and create a new project (the free plan is enough).
+2. Wait for it to finish provisioning.
 
-```json
-{
-  "title": "Your title",
-  "description": "One or two sentences.",
-  "type": "Guide",
-  "url": "https://..."
-}
+### 2. Create the database
+1. In the Supabase dashboard, open **SQL Editor → New query**.
+2. Paste the whole of `supabase/schema.sql` and click **Run**.
+
+This creates the `profiles` and `articles` tables, the security rules (who can read and write what), and a public `attachments` storage bucket.
+
+### 3. Connect the site
+1. Go to **Project Settings → API**.
+2. Copy the **Project URL** and the **anon public** key (never the `service_role` key).
+3. Paste them into `js/config.js`:
+
+```js
+window.TCA_SUPABASE = {
+  url: "https://abcdxyz.supabase.co",
+  anonKey: "eyJhbGciOi..."
+};
 ```
 
-Articles use `title`, `excerpt`, `date` (YYYY-MM-DD) and `url`.
-Save, commit, and the site updates. Nothing else to touch.
+### 4. Configure sign-up and redirects
+1. **Authentication → URL Configuration**: set **Site URL** to `https://ch-sagar.github.io/the-coded-adventures/`.
+2. Under **Authentication → Providers → Email**, leave email confirmation on. New users then confirm by email before logging in (recommended). To skip this while testing, turn it off.
 
-## Run locally
+### 5. Deploy
+Commit and push. GitHub Pages serves the updated site automatically.
 
-The site loads `data/content.json` with `fetch`, so open it through a local server
-(opening `index.html` directly from the file system blocks that request):
+## How it works
+
+| Action | Who | Where it's enforced |
+|---|---|---|
+| Read articles and resources | Everyone | `articles are public` policy |
+| Register and log in | Everyone | Supabase Auth (passwords are handled and hashed by Supabase, never by this site) |
+| Publish an article | Logged-in users only | `logged-in users publish as themselves` policy: the author must be the logged-in user, and the username must match their profile |
+| Attach files | Logged-in users only | Storage policy: uploads go only into the user's own folder |
+
+Security rules live in the database, not the browser, so they hold even if someone edits the front-end code.
+
+## Limits on the free tier
+- The database is small (about 0.5 GB) and file storage is limited (about 1 GB). Check the current numbers on Supabase's pricing page.
+- A free project pauses after a period without activity. Open the dashboard and resume it if needed.
+- Attachments are capped at 5 files and 10 MB each (set in `js/compose.js`).
+
+## Local preview
+The site loads `js/config.js`, Supabase and data files, so open it through a local server:
 
 ```bash
-cd tca-website
 python -m http.server 8000
-# then visit http://localhost:8000
+# visit http://localhost:8000
 ```
 
-## Deploy (free, about five minutes)
-
-**GitHub Pages**
-1. Create a public repo, e.g. `tca-website`, and push these files to the `main` branch.
-2. Repo → Settings → Pages → Build and deployment → Source: *Deploy from a branch* → `main` / `/ (root)`.
-3. The site appears at `https://<your-username>.github.io/tca-website/`.
-
-**Netlify or Cloudflare Pages**
-Drag the folder onto the dashboard, or connect the repo. No build command, publish directory `/`.
-
 ## Customising
-
-- **Colours:** the primary theme is black and white. Edit the `--tca-*` tokens at the top of `css/style.css`. Pastel tokens (`--tca-pastel-*`) are reserved for article accents later.
-- **Logos:** dark mode inverts the logo images with a CSS filter, so they stay legible. Keep the source files black on white.
-- **Header:** the mountain mark sits beside the brand name, set horizontally in uppercase.
-- **Name:** the site uses "The Coded Adventures". "TCA" is not used as a logo or acronym anywhere on the site.
-- **Fonts:** Inter and Space Grotesk are loaded from Google Fonts in `index.html`.
-- **Brand links:** update the YouTube and Instagram URLs in `index.html` if they change.
-
-## Accounts and article submissions (placeholders)
-
-A static site has no server, so this version has no real accounts:
-
-- **Register / log in** keep the name and email in the visitor's browser. Passwords are not stored or checked.
-- **Add article (+ button)** saves the article in the visitor's browser and lists it on the home page. Attached files are listed by name but not uploaded.
-
-Both are placeholders. In `js/auth.js` the functions marked `ADAPTER` are the only places to change when a real backend is connected (for example Supabase or Firebase Auth). Article saving in `js/compose.js` needs the same treatment.
+- **Colours:** the `--tca-*` tokens at the top of `css/style.css`. Pastel tokens (`--tca-pastel-*`) are reserved for article accents later.
+- **Logos:** dark mode inverts the logo images with a CSS filter. Keep the source files black on white.
+- **Resources:** edit `data/content.json`.
+- **Article length:** change `TITLE_MAX` and `CONTENT_MAX` in `js/compose.js` and the matching `check` constraints in `supabase/schema.sql`.
 
 ## Roadmap
-
-- **Now:** curated resources and articles from `content.json`.
-- **Next:** a separate `articles/` page per post, with a short markdown-to-HTML step if the volume grows.
-- **Later:** community submissions. This needs a backend or a hosted service (for example Supabase or Firebase) for accounts and moderation. The static front end here will not need a rewrite; only the data source changes.
+- Edit and delete your own articles.
+- Full-page article view with a shareable link.
+- Moderation tools for the site owner.
+- Pastel accents for article categories.

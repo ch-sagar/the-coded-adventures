@@ -1,66 +1,46 @@
-/* Registration, login and header auth state.
-
-   IMPORTANT: this is a front-end placeholder. A static site has no server,
-   so accounts are kept in this browser only and passwords are NOT stored
-   or checked. Real accounts need a backend (for example Supabase or
-   Firebase Auth). Replace the functions marked ADAPTER with calls to that
-   service; the forms and header stay the same.
+/* Registration, log-in, log-out and header state (uses Supabase Auth).
+   Passwords are handled entirely by Supabase; this file never stores them.
+   Dispatches "tca:auth-changed" with { profile } whenever the user changes.
 */
-
 (() => {
   "use strict";
 
-  const USER_KEY = "tca-user";
+  const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 
-  /* ---------- ADAPTER (swap for a real backend) ---------- */
-  const getUser = () => {
-    try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch (_) { return null; }
-  };
-
-  const createAccount = async ({ name, email }) => {
-    // ADAPTER: send { name, email, password } to your auth service here.
-    const user = { name, email, createdAt: new Date().toISOString() };
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-    return user;
-  };
-
-  const signIn = async ({ email }) => {
-    // ADAPTER: verify email and password with your auth service here.
-    const user = getUser();
-    if (!user || user.email !== email) {
-      throw new Error("No account found for that email. Please register first.");
-    }
-    return user;
-  };
-
-  const signOut = () => {
-    localStorage.removeItem(USER_KEY);
-  };
-
-  /* ---------- Header state ---------- */
-  const escapeHTML = (value = "") =>
+  const esc = (value = "") =>
     String(value).replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
 
-  const renderHeader = () => {
+  const sb = () => window.tcaClient;
+  const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+  /* ---------- Profile and header ---------- */
+  const loadProfile = async (userId) => {
+    const { data, error } = await sb().from("profiles").select("username").eq("id", userId).maybeSingle();
+    if (error) console.error(error);
+    return data || null;
+  };
+
+  const renderHeader = (profile) => {
     const holder = document.getElementById("auth-links");
     if (!holder) return;
-    const user = getUser();
-    if (user) {
-      const first = (user.name || "").split(" ")[0];
+    if (profile) {
       holder.innerHTML = `
-        <span class="nav-link-soft d-none d-md-inline">Hi, ${escapeHTML(first)}</span>
+        <span class="nav-link-soft d-none d-md-inline">@${esc(profile.username)}</span>
         <button type="button" class="btn btn-outline-soft btn-pill btn-sm" id="logout-btn">Log out</button>`;
-      document.getElementById("logout-btn")?.addEventListener("click", () => {
-        signOut();
-        renderHeader();
-      });
+      document.getElementById("logout-btn")?.addEventListener("click", () => sb().auth.signOut());
     } else {
       holder.innerHTML = `
         <a class="nav-link-soft" href="login.html">Log in</a>
         <a class="btn btn-primary btn-pill btn-sm" href="register.html">Register</a>`;
     }
+  };
+
+  const handleSession = async (session) => {
+    const profile = session ? await loadProfile(session.user.id) : null;
+    renderHeader(profile);
+    document.dispatchEvent(new CustomEvent("tca:auth-changed", { detail: { profile } }));
   };
 
   /* ---------- Form helpers ---------- */
@@ -78,22 +58,32 @@
     box.textContent = message || "";
   };
 
-  const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  const setBusy = (form, busy) => {
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = busy; btn.dataset.label ??= btn.textContent; btn.textContent = busy ? "Please wait…" : btn.dataset.label; }
+  };
+
+  const notConfigured = (form) =>
+    setStatus(form, "error", "Accounts are not connected yet. The site owner needs to add the Supabase keys.");
 
   /* ---------- Register ---------- */
   const registerForm = document.getElementById("register-form");
   if (registerForm) {
     registerForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (!sb()) return notConfigured(registerForm);
+
       const data = Object.fromEntries(new FormData(registerForm));
-      const name = (data.name || "").trim();
+      const username = (data.username || "").trim().toLowerCase();
       const email = (data.email || "").trim().toLowerCase();
       const password = data.password || "";
       const confirm = data.confirm || "";
       let ok = true;
 
-      setFieldError(registerForm, "name", name ? "" : "Please enter your name.");
-      if (!name) ok = false;
+      const usernameErr = USERNAME_RE.test(username)
+        ? "" : "Use 3–20 letters, numbers or underscores.";
+      setFieldError(registerForm, "username", usernameErr);
+      if (usernameErr) ok = false;
 
       setFieldError(registerForm, "email", isEmail(email) ? "" : "Please enter a valid email.");
       if (!isEmail(email)) ok = false;
@@ -104,17 +94,37 @@
       setFieldError(registerForm, "confirm", confirm === password && confirm ? "" : "Passwords do not match.");
       if (confirm !== password || !confirm) ok = false;
 
-      if (!ok) {
-        setStatus(registerForm, "error", "Please fix the highlighted fields.");
-        return;
-      }
+      if (!ok) return setStatus(registerForm, "error", "Please fix the highlighted fields.");
 
+      setBusy(registerForm, true);
       try {
-        await createAccount({ name, email });
-        setStatus(registerForm, "success", "Account created. Taking you to the home page…");
-        setTimeout(() => { window.location.href = "index.html"; }, 1000);
+        // Check the username is free before creating the account.
+        const { data: taken } = await sb().from("profiles").select("id").eq("username", username).maybeSingle();
+        if (taken) {
+          setFieldError(registerForm, "username", "That username is already taken.");
+          return setStatus(registerForm, "error", "Please choose another username.");
+        }
+
+        const { data: res, error } = await sb().auth.signUp({
+          email,
+          password,
+          options: {
+            data: { username },
+            emailRedirectTo: new URL("login.html", location.href).href
+          }
+        });
+        if (error) throw error;
+
+        if (res.session) {
+          setStatus(registerForm, "success", "Account created. Taking you to the home page…");
+          setTimeout(() => { location.href = "index.html"; }, 900);
+        } else {
+          setStatus(registerForm, "success", "Almost done. Check your email to confirm your account, then log in.");
+        }
       } catch (err) {
-        setStatus(registerForm, "error", "Something went wrong. Please try again.");
+        setStatus(registerForm, "error", err.message || "Something went wrong. Please try again.");
+      } finally {
+        setBusy(registerForm, false);
       }
     });
   }
@@ -124,6 +134,8 @@
   if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (!sb()) return notConfigured(loginForm);
+
       const data = Object.fromEntries(new FormData(loginForm));
       const email = (data.email || "").trim().toLowerCase();
       let ok = true;
@@ -132,21 +144,28 @@
       if (!isEmail(email)) ok = false;
       setFieldError(loginForm, "password", data.password ? "" : "Please enter your password.");
       if (!data.password) ok = false;
+      if (!ok) return setStatus(loginForm, "error", "Please fix the highlighted fields.");
 
-      if (!ok) {
-        setStatus(loginForm, "error", "Please fix the highlighted fields.");
-        return;
-      }
-
+      setBusy(loginForm, true);
       try {
-        await signIn({ email });
+        const { error } = await sb().auth.signInWithPassword({ email, password: data.password });
+        if (error) throw error;
         setStatus(loginForm, "success", "Logged in. Taking you to the home page…");
-        setTimeout(() => { window.location.href = "index.html"; }, 800);
+        setTimeout(() => { location.href = "index.html"; }, 700);
       } catch (err) {
-        setStatus(loginForm, "error", err.message);
+        setStatus(loginForm, "error", err.message === "Invalid login credentials"
+          ? "Email or password is incorrect." : (err.message || "Could not log in. Please try again."));
+      } finally {
+        setBusy(loginForm, false);
       }
     });
   }
 
-  renderHeader();
+  /* ---------- Init ---------- */
+  if (!sb()) {
+    renderHeader(null);
+    return;
+  }
+  // Fires once on load with the current session, then on every change.
+  sb().auth.onAuthStateChange((_event, session) => { handleSession(session); });
 })();
