@@ -174,3 +174,99 @@ button.article-item:focus-visible { outline: 2px solid var(--tca-text); outline-
 .file-list a { color: var(--tca-text); text-decoration: underline; text-underline-offset: 3px; }
 .form-text { color: var(--tca-muted); font-size: .8rem; }
 .modal-content .form-status { margin: 0 0 1rem; }
+
+/* ---------- Hidden states (beat Bootstrap display classes) ---------- */
+[hidden] { display: none !important; }
+
+/* ---------- Navigation tabs ---------- */
+.main-nav { gap: .25rem; }
+.main-nav a { display: inline-block; }
+.main-nav a.active {
+  color: var(--tca-text);
+  background: var(--tca-surface-2);
+  font-weight: 600;
+}
+.main-nav-mobile { width: 100%; justify-content: space-between; }
+.main-nav-mobile a { flex: 1 1 auto; text-align: center; }
+
+/* ---------- Page layout ---------- */
+.page-top { padding-top: clamp(2.5rem, 6vw, 4rem); padding-bottom: 3rem; }
+.page-title { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; margin-bottom: .5rem; }
+.section-title { font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 600; margin: 0; }
+.min-w-0 { min-width: 0; }
+
+/* ---------- Welcome banner (home) ---------- */
+.welcome-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3vw, 2rem);
+  background: var(--tca-surface-2);
+  border: 1px solid var(--tca-border);
+  border-radius: 18px;
+}
+.welcome-title { font-size: clamp(1.25rem, 2.6vw, 1.6rem); font-weight: 600; }
+
+/* ---------- Auth gate (profile, logged out) ---------- */
+.auth-gate { padding: clamp(3rem, 8vw, 5rem) 0; max-width: 640px; }
+
+/* ---------- Profile ---------- */
+.profile-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--tca-surface);
+  border: 1px solid var(--tca-border);
+  border-radius: 20px;
+}
+.profile-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--tca-text);
+  color: var(--tca-bg);
+  font-family: var(--tca-font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.profile-card > .flex-grow-1 { flex: 1 1 280px; }
+
+/* ---------- My articles (profile) ---------- */
+.my-article {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.4rem .25rem;
+  border-bottom: 1px solid var(--tca-border);
+}
+.my-article-title { font-size: 1.2rem; font-weight: 600; margin-bottom: .35rem; }
+.my-article-title a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.my-article-actions { display: flex; gap: .5rem; flex: 0 0 auto; }
+.btn-danger-text { color: #b42318; border-color: rgba(180, 35, 24, .35); }
+.btn-danger-text:hover { background: rgba(180, 35, 24, .08); color: #b42318; }
+.btn-danger-soft {
+  --bs-btn-color: #fff; --bs-btn-bg: #b42318; --bs-btn-border-color: #b42318;
+  --bs-btn-hover-bg: #91190f; --bs-btn-hover-border-color: #91190f; --bs-btn-hover-color: #fff;
+  border: 1px solid #b42318;
+}
+.empty-state {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--tca-muted);
+  border: 1px dashed var(--tca-border);
+  border-radius: 18px;
+}
+
+@media (max-width: 575.98px) {
+  .my-article-actions { width: 100%; }
+  .my-article-actions .btn { flex: 1 1 0; }
+}

@@ -37,9 +37,17 @@
     }
   };
 
+  // Elements marked data-auth="in" show only when logged in; data-auth="out" only when logged out.
+  const applyAuthVisibility = (profile) => {
+    document.querySelectorAll('[data-auth="in"]').forEach((el) => (el.hidden = !profile));
+    document.querySelectorAll('[data-auth="out"]').forEach((el) => (el.hidden = Boolean(profile)));
+    document.querySelectorAll("[data-username]").forEach((el) => (el.textContent = profile ? profile.username : ""));
+  };
+
   const handleSession = async (session) => {
     const profile = session ? await loadProfile(session.user.id) : null;
     renderHeader(profile);
+    applyAuthVisibility(profile);
     document.dispatchEvent(new CustomEvent("tca:auth-changed", { detail: { profile } }));
   };
 

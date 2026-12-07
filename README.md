@@ -18,7 +18,8 @@ css/features.css      switch, add-article button, modals, auth pages
 js/config.js          ← paste your Supabase URL and anon key here
 js/backend.js         creates the Supabase client
 js/auth.js            register, log in, log out, header state
-js/compose.js         add-article form (logged-in only)
+js/compose.js         publish form (logged-in only)
+js/profile.js        your articles: edit, delete, profile details
 js/main.js            theme, resources, article list and read popup
 data/content.json     resources (edit to add or change)
 supabase/schema.sql   database tables, security rules and file storage

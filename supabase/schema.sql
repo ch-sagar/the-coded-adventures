@@ -95,3 +95,49 @@ create policy "logged-in users upload to own folder"
     bucket_id = 'attachments'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- ---------------------------------------------------------------
+-- Edit and delete (authors only), with last-modified timestamp
+-- ---------------------------------------------------------------
+alter table public.articles add column if not exists updated_at timestamptz not null default now();
+
+create or replace function public.set_article_updated_at()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists articles_set_updated_at on public.articles;
+create trigger articles_set_updated_at
+  before update on public.articles
+  for each row execute function public.set_article_updated_at();
+
+drop policy if exists "authors edit own articles" on public.articles;
+create policy "authors edit own articles"
+  on public.articles for update
+  to authenticated
+  using (auth.uid() = author_id)
+  with check (
+    auth.uid() = author_id
+    and author_username = (select p.username from public.profiles p where p.id = auth.uid())
+  );
+
+drop policy if exists "authors delete own articles" on public.articles;
+create policy "authors delete own articles"
+  on public.articles for delete
+  to authenticated
+  using (auth.uid() = author_id);
+
+drop policy if exists "authors delete own attachments" on storage.objects;
+create policy "authors delete own attachments"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'attachments'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );

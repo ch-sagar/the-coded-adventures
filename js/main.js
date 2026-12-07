@@ -1,14 +1,40 @@
 /* The Coded Adventures: shared site behaviour (every page)
    1. Dark / light switch, remembered per visitor
-   2. Resources from data/content.json
-   3. Articles from the database (readable by everyone), with a read popup
-   Articles are published from the + button (compose.js), logged-in users only.
+   2. Resources from data/content.json (home page)
+   3. Article list from the database (articles page) with a read popup
+   Helpers are shared through window.TCA for profile.js.
 */
 (() => {
   "use strict";
 
   const THEME_KEY = "tca-theme";
   const root = document.documentElement;
+
+  /* ---------- Shared helpers ---------- */
+  const escapeHTML = (value = "") =>
+    String(value).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+  const formatDate = (iso) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  };
+
+  // "Posted 7 Dec 2026" and, if it was changed later, "· Edited 9 Dec 2026".
+  // Edited is shown only when updated_at is more than a minute after created_at.
+  const dateLine = (a) => {
+    const created = new Date(a.created_at);
+    const updated = new Date(a.updated_at || a.created_at);
+    const edited = updated - created > 60 * 1000;
+    return `Posted ${formatDate(a.created_at)}${edited ? ` · Edited ${formatDate(a.updated_at)}` : ""}`;
+  };
+
+  const excerpt = (text, max = 180) =>
+    text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
+
+  window.TCA = { escapeHTML, formatDate, dateLine, excerpt };
 
   /* ---------- Theme ---------- */
   const systemPrefersDark = () =>
@@ -30,8 +56,6 @@
   };
 
   const initTheme = () => {
-    // Light is the primary theme. Dark applies only if the visitor chose it
-    // or their OS asks for it.
     applyTheme(readStoredTheme() || (systemPrefersDark() ? "dark" : "light"));
     document.getElementById("theme-switch")?.addEventListener("change", (e) => {
       const next = e.target.checked ? "dark" : "light";
@@ -40,22 +64,7 @@
     });
   };
 
-  /* ---------- Helpers ---------- */
-  const escapeHTML = (value = "") =>
-    String(value).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-
-  const formatDate = (iso) => {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  };
-
-  const excerpt = (text, max = 180) =>
-    text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
-
-  /* ---------- Resources (from data/content.json) ---------- */
+  /* ---------- Resources (home page) ---------- */
   const renderResources = (items = []) => {
     const grid = document.getElementById("resources-grid");
     if (!grid) return;
@@ -74,7 +83,7 @@
       </div>`).join("");
   };
 
-  /* ---------- Articles (from Supabase) ---------- */
+  /* ---------- Articles (articles page) ---------- */
   const articleCache = new Map();
 
   const renderArticles = (items) => {
@@ -88,8 +97,8 @@
     items.forEach((a) => articleCache.set(a.id, a));
     list.innerHTML = items.map((a) => `
       <button type="button" class="article-item" data-article-id="${escapeHTML(a.id)}">
-        <time class="article-date" datetime="${escapeHTML(a.created_at)}">${escapeHTML(formatDate(a.created_at))}</time>
         <div>
+          <p class="article-date mb-1">${escapeHTML(dateLine(a))}</p>
           <h3>${escapeHTML(a.title)}</h3>
           <p class="article-meta">by @${escapeHTML(a.author_username)}</p>
           <p>${escapeHTML(excerpt(a.content))}</p>
@@ -107,9 +116,9 @@
     }
     const { data, error } = await client
       .from("articles")
-      .select("id, title, content, author_username, created_at, attachments")
+      .select("id, title, content, author_username, created_at, updated_at, attachments")
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(100);
     if (error) {
       console.error(error);
       list.innerHTML = '<p class="muted">Articles could not be loaded right now.</p>';
@@ -125,8 +134,7 @@
     if (!a || !modalEl) return;
 
     document.getElementById("read-title").textContent = a.title;
-    document.getElementById("read-meta").textContent =
-      `by @${a.author_username} · ${formatDate(a.created_at)}`;
+    document.getElementById("read-meta").textContent = `by @${a.author_username} · ${dateLine(a)}`;
     document.getElementById("read-body").textContent = a.content;
 
     const files = document.getElementById("read-files");

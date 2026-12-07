@@ -163,6 +163,11 @@
     }
   });
 
+  // Links like articles.html?new=1 (from "Write an article") open the form straight away.
+  if (new URLSearchParams(location.search).get("new") === "1") {
+    window.bootstrap?.Modal.getOrCreateInstance(modalEl).show();
+  }
+
   modalEl.addEventListener("hidden.bs.modal", () => {
     form.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
     form.querySelectorAll(".invalid-feedback").forEach((el) => (el.textContent = ""));
