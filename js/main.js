@@ -34,7 +34,26 @@
   const excerpt = (text, max = 180) =>
     text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
 
-  window.TCA = { escapeHTML, formatDate, dateLine, excerpt };
+  // First uploaded image is the article's cover; null means show the placeholder design.
+  const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+  const coverFor = (a) => {
+    const list = Array.isArray(a.attachments) ? a.attachments : [];
+    const img = list.find((f) => IMAGE_EXT.test(f.name || ""));
+    return img ? img.url : null;
+  };
+
+  // Placeholder cover: colours picked from the title, so each post looks a little different.
+  const placeholderStyle = (seed = "") => {
+    let h = 0;
+    for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return `background:linear-gradient(135deg,hsl(${h} 75% 62%),hsl(${(h + 50) % 360} 70% 42%))`;
+  };
+
+  const avatarHTML = (url, name, size = "") => url
+    ? `<img class="avatar ${size}" src="${escapeHTML(url)}" alt="" loading="lazy">`
+    : `<span class="avatar avatar--initial ${size}" aria-hidden="true">${escapeHTML((name || "?").charAt(0).toUpperCase())}</span>`;
+
+  window.TCA = { escapeHTML, formatDate, dateLine, excerpt, coverFor, placeholderStyle, avatarHTML };
 
   /* ---------- Theme ---------- */
   const systemPrefersDark = () =>
@@ -125,6 +144,7 @@
       return;
     }
     renderArticles(data || []);
+    openFromHash();
   };
 
   /* ---------- Read popup (anyone can open an article) ---------- */
@@ -145,6 +165,12 @@
       : "";
 
     window.bootstrap?.Modal.getOrCreateInstance(modalEl).show();
+  };
+
+  // Links like articles.html#<id> (from the home feed or a profile) open that article.
+  const openFromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id && articleCache.has(id)) openArticle(id);
   };
 
   document.getElementById("articles-list")?.addEventListener("click", (e) => {

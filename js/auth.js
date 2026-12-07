@@ -145,17 +145,27 @@
       if (!sb()) return notConfigured(loginForm);
 
       const data = Object.fromEntries(new FormData(loginForm));
-      const email = (data.email || "").trim().toLowerCase();
+      const identifier = (data.identifier || "").trim().toLowerCase();
+      const isName = identifier !== "" && !identifier.includes("@");
       let ok = true;
 
-      setFieldError(loginForm, "email", isEmail(email) ? "" : "Please enter a valid email.");
-      if (!isEmail(email)) ok = false;
+      const validId = isName ? USERNAME_RE.test(identifier) : isEmail(identifier);
+      setFieldError(loginForm, "identifier", validId ? "" : "Enter your email or username.");
+      if (!validId) ok = false;
       setFieldError(loginForm, "password", data.password ? "" : "Please enter your password.");
       if (!data.password) ok = false;
       if (!ok) return setStatus(loginForm, "error", "Please fix the highlighted fields.");
 
       setBusy(loginForm, true);
       try {
+        // A username is looked up to its email; an unknown username reads as a wrong password.
+        let email = identifier;
+        if (isName) {
+          const { data: found, error: lookupErr } = await sb().rpc("email_for_username", { p_username: identifier });
+          if (lookupErr) throw lookupErr;
+          if (!found) throw new Error("Invalid login credentials");
+          email = found;
+        }
         const { error } = await sb().auth.signInWithPassword({ email, password: data.password });
         if (error) throw error;
         setStatus(loginForm, "success", "Logged in. Taking you to the home page…");
