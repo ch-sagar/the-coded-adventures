@@ -365,3 +365,14 @@ button.article-item:focus-visible { outline: 2px solid var(--tca-text); outline-
 }
 .avatar-preset img { width: 100%; height: 100%; border-radius: 50%; display: block; }
 .avatar-preset[aria-checked="true"] { border-color: var(--bs-primary); }
+
+
+/* ---------- Add menu and form icons ---------- */
+.add-menu .dropdown-item { display: flex; align-items: center; gap: .6rem; }
+.menu-icon, .form-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 34px; height: 34px; border-radius: .6rem;
+  background: var(--bs-tertiary-bg); color: var(--bs-primary);
+}
+.form-icon { width: 40px; height: 40px; }
+.tag-options { display: flex; flex-wrap: wrap; gap: .5rem; }

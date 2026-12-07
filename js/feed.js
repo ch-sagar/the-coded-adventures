@@ -299,5 +299,7 @@
     await loadFeed();
   };
 
+  document.addEventListener("tca:article-added", loadFeed);
+
   init();
 })();

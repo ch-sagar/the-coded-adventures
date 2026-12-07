@@ -99,8 +99,10 @@
       <div class="col-md-6 col-lg-4">
         <article class="res-card">
           ${r.type ? `<span class="tag">${escapeHTML(r.type)}</span>` : ""}
+          ${(r.tags || []).map((t) => `<span class="tag">${escapeHTML(t)}</span>`).join("")}
           <h3>${escapeHTML(r.title)}</h3>
           <p>${escapeHTML(r.description)}</p>
+          ${r.author_username ? `<p class="muted small mb-0">by @${escapeHTML(r.author_username)}</p>` : ""}
           ${r.url ? `<a class="res-link" href="${escapeHTML(r.url)}" target="_blank" rel="noopener">Open →</a>` : ""}
         </article>
       </div>`).join("");
@@ -188,12 +190,26 @@
   /* ---------- Init ---------- */
   initTheme();
 
-  if (document.getElementById("resources-grid")) {
-    fetch("data/content.json", { cache: "no-cache" })
+  // Resources: ones added by members (database) first, then the site picks (content.json).
+  const loadResources = async () => {
+    const picks = fetch("data/content.json", { cache: "no-cache" })
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then((data) => renderResources(data.resources || []))
-      .catch((err) => { console.error("Could not load resources:", err); renderResources([]); });
-  }
+      .then((data) => data.resources || [])
+      .catch((err) => { console.error("Could not load resources:", err); return []; });
+    const added = window.tcaClient
+      ? window.tcaClient.from("resources")
+          .select("id, type, tags, title, description, url, author_username, created_at")
+          .order("created_at", { ascending: false })
+          .limit(100)
+          .then(({ data, error }) => { if (error) { console.error(error); return []; } return data || []; })
+      : Promise.resolve([]);
+    const [picksList, addedList] = await Promise.all([picks, added]);
+    renderResources([...addedList, ...picksList]);
+  };
+
+  document.addEventListener("tca:resource-added", loadResources);
+
+  if (document.getElementById("resources-grid")) loadResources();
 
   if (document.getElementById("articles-list")) loadArticles();
 

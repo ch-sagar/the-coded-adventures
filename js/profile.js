@@ -15,7 +15,7 @@
   const BIO_MAX = 160;
   const AVATAR_MAX_MB = 2;
   const VIEW_KEY = "tca-profile-view";
-  const PRESET_AVATARS = [1, 2, 3, 4, 5, 6].map((n) => `assets/avatars/avatar-${n}.svg`);
+  const PRESET_AVATARS = [1, 2, 3, 4, 5, 6].map((n) => `assets/avatars/avatar-${n}.png`);
 
   let user = null;        // { id, email }
   let profile = null;     // { username, created_at, bio, avatar_url }
