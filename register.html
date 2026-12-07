@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register · The Coded Adventures</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/logo-icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/features.css" rel="stylesheet">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header sticky-top">
+    <nav class="navbar container py-3">
+      <a class="navbar-brand brand" href="index.html" aria-label="The Coded Adventures home">
+        <img class="brand-logo" src="assets/logo-mountain.png" alt="" aria-hidden="true" height="34">
+        <span class="brand-name">The Coded Adventures</span>
+      </a>
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <span id="auth-links" class="d-flex align-items-center gap-2">
+          <a class="nav-link-soft" href="login.html">Log in</a>
+          <a class="btn btn-primary btn-pill btn-sm" href="register.html">Register</a>
+        </span>
+        <label class="theme-switch" title="Toggle dark mode">
+          <input type="checkbox" id="theme-switch" role="switch" aria-label="Dark mode">
+          <span class="track" aria-hidden="true"><span class="knob"></span></span>
+          <span class="theme-switch-text d-none d-md-inline" aria-hidden="true">Dark</span>
+        </label>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="container auth-wrap">
+    <section class="auth-card" aria-labelledby="register-title">
+      <h1 id="register-title">Create your account</h1>
+      <p class="muted">Join the community and get updates on new articles.</p>
+
+      <div class="form-status" role="status" aria-live="polite"></div>
+
+      <form id="register-form" novalidate>
+        <div class="mb-3">
+          <label for="reg-name" class="form-label">Full name</label>
+          <input id="reg-name" name="name" type="text" class="form-control" autocomplete="name" maxlength="80" required>
+          <div class="invalid-feedback" data-for="name"></div>
+        </div>
+        <div class="mb-3">
+          <label for="reg-email" class="form-label">Email</label>
+          <input id="reg-email" name="email" type="email" class="form-control" autocomplete="email" required>
+          <div class="invalid-feedback" data-for="email"></div>
+        </div>
+        <div class="mb-3">
+          <label for="reg-password" class="form-label">Password</label>
+          <input id="reg-password" name="password" type="password" class="form-control" autocomplete="new-password" minlength="8" required>
+          <div class="invalid-feedback" data-for="password"></div>
+        </div>
+        <div class="mb-4">
+          <label for="reg-confirm" class="form-label">Confirm password</label>
+          <input id="reg-confirm" name="confirm" type="password" class="form-control" autocomplete="new-password" required>
+          <div class="invalid-feedback" data-for="confirm"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-pill w-100">Create account</button>
+      </form>
+
+      <p class="auth-switch muted">Already have an account? <a href="login.html">Log in</a></p>
+      <p class="auth-note">Accounts are stored in this browser only until the community backend is connected. Passwords are not sent or stored yet.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <img class="brand-logo-icon" src="assets/logo-icon.png" alt="" aria-hidden="true" height="32">
+        <p class="mb-0 muted small">© <span id="year"></span> The Coded Adventures</p>
+      </div>
+      <div class="d-flex gap-3 small">
+        <a href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/auth.js" defer></script>
+</body>
+</html>

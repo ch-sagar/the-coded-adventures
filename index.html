@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Coded Adventures</title>
+  <meta name="description" content="Resources, articles and a community for people who love tech, business and the ideas in between.">
+  <meta name="theme-color" content="#ffffff">
+
+  <link rel="icon" href="assets/logo-icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/features.css" rel="stylesheet">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Navigation -->
+  <header class="site-header sticky-top">
+    <nav class="navbar container py-3">
+      <a class="navbar-brand brand" href="index.html" aria-label="The Coded Adventures home">
+        <img class="brand-logo" src="assets/logo-mountain.png" alt="" aria-hidden="true" height="34">
+        <span class="brand-name">The Coded Adventures</span>
+      </a>
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <a class="nav-link-soft d-none d-lg-inline" href="#resources">Resources</a>
+        <a class="nav-link-soft d-none d-lg-inline" href="#articles">Articles</a>
+        <a class="nav-link-soft d-none d-lg-inline" href="#community">Community</a>
+        <span id="auth-links" class="d-flex align-items-center gap-2">
+          <a class="nav-link-soft" href="login.html">Log in</a>
+          <a class="btn btn-primary btn-pill btn-sm" href="register.html">Register</a>
+        </span>
+        <label class="theme-switch" title="Toggle dark mode">
+          <input type="checkbox" id="theme-switch" role="switch" aria-label="Dark mode">
+          <span class="track" aria-hidden="true"><span class="knob"></span></span>
+          <span class="theme-switch-text d-none d-md-inline" aria-hidden="true">Dark</span>
+        </label>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero -->
+    <section id="top" class="hero container">
+      <img class="hero-mark" src="assets/logo-icon.png" alt="" aria-hidden="true">
+      <p class="eyebrow">Tech · Business · Ideas</p>
+      <h1 class="display-title">Learn it. Build it.<br>Share it.</h1>
+      <p class="lead-text">
+        A small, growing home for curious people. Hand-picked resources and articles today,
+        and a space for the community to publish its own ideas tomorrow.
+      </p>
+      <div class="d-flex flex-wrap gap-3 mt-4">
+        <a class="btn btn-primary btn-pill" href="#resources">Explore resources</a>
+        <a class="btn btn-outline-soft btn-pill" href="#community">Join the community</a>
+      </div>
+    </section>
+
+    <!-- Resources -->
+    <section id="resources" class="container section">
+      <header class="section-head">
+        <p class="eyebrow">Resources</p>
+        <h2>Tools and references worth your time</h2>
+      </header>
+      <div id="resources-grid" class="row g-4" aria-live="polite">
+        <div class="col-12"><p class="muted">Loading resources…</p></div>
+      </div>
+    </section>
+
+    <!-- Articles -->
+    <section id="articles" class="container section">
+      <header class="section-head d-flex justify-content-between align-items-end gap-3">
+        <div>
+          <p class="eyebrow">Articles</p>
+          <h2>Writing from the adventure</h2>
+        </div>
+        <button id="add-article-btn" class="btn-add" type="button"
+                data-bs-toggle="modal" data-bs-target="#compose-modal"
+                aria-label="Add an article" title="Add an article">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+      <div id="articles-list" class="article-list" aria-live="polite">
+        <p class="muted">Loading articles…</p>
+      </div>
+    </section>
+
+    <!-- Community -->
+    <section id="community" class="container section">
+      <div class="community-card">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <p class="eyebrow">Community</p>
+            <h2>Something bigger is coming</h2>
+            <p class="muted mb-0">
+              Soon this will be a place to publish your own articles on tech, business and niche ideas.
+              Until then, follow along on YouTube and Instagram.
+            </p>
+          </div>
+          <div class="col-lg-4">
+            <div class="d-grid gap-2">
+              <a class="btn btn-primary btn-pill" href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener">YouTube</a>
+              <a class="btn btn-outline-soft btn-pill" href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener">Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <img class="brand-logo-icon" src="assets/logo-icon.png" alt="" aria-hidden="true" height="32">
+        <p class="mb-0 muted small">© <span id="year"></span> The Coded Adventures</p>
+      </div>
+      <div class="d-flex gap-3 small">
+        <a href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Add-article modal -->
+  <div class="modal fade" id="compose-modal" tabindex="-1" aria-labelledby="compose-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="compose-form" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title" id="compose-title">New article</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-4">
+              <label for="compose-title-input" class="form-label">Title</label>
+              <input id="compose-title-input" name="title" type="text" class="form-control"
+                     maxlength="200" required aria-describedby="title-count">
+              <div class="d-flex justify-content-between">
+                <div class="invalid-feedback" data-for="title"></div>
+                <div id="title-count" class="char-count">0 / 200</div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="compose-content" class="form-label">Content</label>
+              <textarea id="compose-content" name="content" class="form-control" rows="8"
+                        maxlength="2000" required aria-describedby="content-count"></textarea>
+              <div class="d-flex justify-content-between">
+                <div class="invalid-feedback" data-for="content"></div>
+                <div id="content-count" class="char-count">0 / 2000</div>
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label for="compose-files" class="form-label">Attachments <span class="muted small">(optional, up to 5 files, 10 MB each)</span></label>
+              <input id="compose-files" name="files" type="file" class="form-control" multiple
+                     accept="image/*,.pdf,.md,.txt,.docx">
+              <ul id="file-list" class="file-list mt-2 mb-0"></ul>
+              <div class="invalid-feedback d-block" data-for="files"></div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-soft btn-pill" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-pill">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/compose.js" defer></script>
+</body>
+</html>

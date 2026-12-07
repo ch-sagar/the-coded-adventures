@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Features: theme switch, add-article button and modal, auth pages.
+   Uses the same --tca-* tokens as style.css so light/dark stays consistent.
+   ========================================================================== */
+
+/* ---------- Theme switch (toggle) ---------- */
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+}
+.theme-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.theme-switch .track {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--tca-border);
+  background: var(--tca-surface-2);
+  transition: background-color .25s ease, border-color .25s ease;
+}
+.theme-switch .knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tca-text);
+  transition: transform .25s ease;
+}
+.theme-switch input:checked + .track .knob { transform: translateX(24px); }
+.theme-switch input:focus-visible + .track {
+  outline: 2px solid var(--tca-text);
+  outline-offset: 3px;
+}
+.theme-switch-text {
+  font-size: .85rem;
+  color: var(--tca-muted);
+}
+
+/* ---------- Add-article (plus) button ---------- */
+.btn-add {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--tca-text);
+  background: var(--tca-text);
+  color: var(--tca-bg);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.btn-add:hover { opacity: .85; transform: rotate(90deg); }
+.btn-add:focus-visible { outline: 2px solid var(--tca-text); outline-offset: 3px; }
+
+/* ---------- Buttons (small) ---------- */
+.btn-sm.btn-pill { padding: .4rem 1rem; font-size: .9rem; }
+
+/* ---------- Forms (themed for both modes) ---------- */
+.form-control,
+.form-control:focus {
+  background-color: var(--tca-bg);
+  color: var(--tca-text);
+  border: 1px solid var(--tca-border);
+  border-radius: var(--tca-radius-sm, 10px);
+  box-shadow: none;
+}
+.form-control:focus {
+  border-color: var(--tca-text);
+}
+.form-control::placeholder { color: var(--tca-muted); opacity: .7; }
+.form-label { font-weight: 500; color: var(--tca-text); margin-bottom: .4rem; }
+.form-control.is-invalid { border-color: #b42318; }
+.invalid-feedback { color: #b42318; font-size: .85rem; }
+.char-count { font-size: .8rem; color: var(--tca-muted); margin-top: .25rem; margin-left: auto; }
+.form-check-label { color: var(--tca-muted); font-size: .92rem; }
+.form-check-input:checked { background-color: var(--tca-text); border-color: var(--tca-text); }
+
+.file-list { list-style: none; padding: 0; font-size: .9rem; color: var(--tca-muted); }
+.file-list li { padding: .25rem 0; }
+
+/* ---------- Modal ---------- */
+.modal-content {
+  background: var(--tca-surface);
+  color: var(--tca-text);
+  border: 1px solid var(--tca-border);
+  border-radius: 18px;
+  box-shadow: var(--tca-shadow);
+}
+.modal-header, .modal-footer { border-color: var(--tca-border); }
+.modal-title { font-family: var(--tca-font-display); font-weight: 600; }
+.modal-body { padding-top: 1.25rem; }
+.btn-close { filter: var(--tca-logo-filter); }
+
+/* ---------- Auth pages ---------- */
+.auth-wrap {
+  min-height: calc(100vh - 220px);
+  display: flex;
+  align-items: center;
+  padding-top: clamp(2.5rem, 6vw, 4rem);
+  padding-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+  background: var(--tca-surface);
+  border: 1px solid var(--tca-border);
+  border-radius: 20px;
+  box-shadow: var(--tca-shadow);
+}
+.auth-card h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: .35rem; }
+.auth-card .muted { margin-bottom: 1.5rem; }
+.auth-note {
+  font-size: .85rem;
+  color: var(--tca-muted);
+  border-top: 1px solid var(--tca-border);
+  padding-top: 1rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+}
+.auth-switch { text-align: center; margin-top: 1.25rem; margin-bottom: 0; font-size: .95rem; }
+.form-status {
+  font-size: .92rem;
+  border-radius: 10px;
+  padding: .7rem .9rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--tca-border);
+  display: none;
+}
+.form-status.is-error { display: block; color: #b42318; }
+.form-status.is-success { display: block; color: var(--tca-text); background: var(--tca-surface-2); }
+
+@media (max-width: 575.98px) {
+  .modal-footer .btn { flex: 1 1 auto; }
+}
