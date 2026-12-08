@@ -516,3 +516,6 @@ button.article-item:focus-visible { outline: 2px solid var(--tca-text); outline-
 }
 .avatar-preset:hover .avatar-name, .avatar-choice input:focus-visible + .avatar-preset .avatar-name { opacity: 1; }
 .avatar-choice-group { padding-bottom: 2.6rem; }
+
+/* Forgot password link on login */
+#forgot-form[hidden], #login-form[hidden] { display: none; }

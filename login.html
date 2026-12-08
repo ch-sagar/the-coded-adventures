@@ -55,7 +55,21 @@
           <input id="login-password" name="password" type="password" class="form-control" autocomplete="current-password" required>
           <div class="invalid-feedback" data-for="password"></div>
         </div>
+        <div class="text-end">
+          <a href="#forgot" id="forgot-link" class="small">Forgot password?</a>
+        </div>
         <button type="submit" class="btn btn-primary btn-pill w-100 mt-2">Log in</button>
+      </form>
+
+      <form id="forgot-form" novalidate hidden>
+        <p class="muted mb-3">Enter your email or username and we'll send you a link to set a new password.</p>
+        <div class="mb-3">
+          <label for="forgot-identifier" class="form-label">Email or username</label>
+          <input id="forgot-identifier" name="identifier" type="text" class="form-control" autocomplete="username" required>
+          <div class="invalid-feedback" data-for="identifier"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-pill w-100 mt-2">Send reset link</button>
+        <p class="text-center mt-3 mb-0 small"><a href="#login" id="back-to-login">Back to log in</a></p>
       </form>
 
       <p class="auth-switch muted">New here? <a href="register.html">Create an account</a></p>

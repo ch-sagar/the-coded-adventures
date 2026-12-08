@@ -163,6 +163,52 @@
     });
   }
 
+  /* ---------- Forgot password (login page) ---------- */
+  const forgotForm = document.getElementById("forgot-form");
+  const loginFormEl = document.getElementById("login-form");
+  if (forgotForm && loginFormEl) {
+    const showForgot = (on) => {
+      forgotForm.hidden = !on;
+      loginFormEl.hidden = on;
+      setStatus(loginFormEl, "", "");
+      setStatus(forgotForm, "", "");
+    };
+    document.getElementById("forgot-link")?.addEventListener("click", (e) => { e.preventDefault(); showForgot(true); });
+    document.getElementById("back-to-login")?.addEventListener("click", (e) => { e.preventDefault(); showForgot(false); });
+
+    forgotForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!sb()) return notConfigured(forgotForm);
+      const identifier = (new FormData(forgotForm).get("identifier") || "").trim().toLowerCase();
+      const isName = identifier !== "" && !identifier.includes("@");
+      const valid = isName ? USERNAME_RE.test(identifier) : isEmail(identifier);
+      setFieldError(forgotForm, "identifier", valid ? "" : "Enter your email or username.");
+      if (!valid) return setStatus(forgotForm, "error", "Please fix the highlighted field.");
+
+      setBusy(forgotForm, true);
+      try {
+        // Resolve a username to its email. Unknown names get the same message as unknown emails,
+        // so the form never reveals which accounts exist.
+        let email = identifier;
+        if (isName) {
+          const { data: found } = await sb().rpc("email_for_username", { p_username: identifier });
+          email = found || "";
+        }
+        if (email) {
+          const { error } = await sb().auth.resetPasswordForEmail(email, {
+            redirectTo: new URL("reset-password.html", location.href).href
+          });
+          if (error) throw error;
+        }
+        setStatus(forgotForm, "success", "If an account matches that, we've sent a reset link. Check your email, then open the link to set a new password.");
+      } catch (err) {
+        setStatus(forgotForm, "error", err.message || "Could not send the reset link. Please try again.");
+      } finally {
+        setBusy(forgotForm, false);
+      }
+    });
+  }
+
   /* ---------- Log in ---------- */
   const loginForm = document.getElementById("login-form");
   if (loginForm) {
