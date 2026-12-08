@@ -490,3 +490,8 @@ button.article-item:focus-visible { outline: 2px solid var(--tca-text); outline-
 .admin-page { max-width: 960px; margin: 0 auto; }
 .admin-section { margin-top: 2.5rem; }
 .admin-table td, .admin-table th { vertical-align: middle; }
+
+/* Compact sign-up nudge on the home page (logged-out visitors) */
+.welcome-banner--compact { padding: .9rem 1.1rem; gap: .9rem; border-radius: 12px; }
+.welcome-banner--compact .eyebrow { font-size: .7rem; margin-bottom: .15rem !important; }
+.welcome-banner--compact .welcome-title { font-size: 1rem; }
