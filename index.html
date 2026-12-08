@@ -6,7 +6,6 @@
   <title>The Coded Adventures</title>
   <meta name="description" content="Resources, articles and a community for people who love tech, business and the ideas in between.">
   <meta name="theme-color" content="#ffffff">
-
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,12 +13,12 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
   <link href="css/features.css" rel="stylesheet">
+  <link href="css/social.css" rel="stylesheet">
 </head>
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Navigation -->
   <header class="site-header sticky-top">
     <nav class="navbar container py-3">
       <a class="navbar-brand brand" href="index.html" aria-label="The Coded Adventures home">
@@ -30,7 +29,7 @@
         <ul class="main-nav list-unstyled d-none d-md-flex mb-0">
           <li><a class="nav-link-soft active" href="index.html" aria-current="page">Home</a></li>
           <li><a class="nav-link-soft" href="articles.html">Articles</a></li>
-          <li data-auth="in" hidden><a class="nav-link-soft" href="profile.html">Profile</a></li>
+          <li data-auth="in" hidden><a class="nav-link-soft" href="profile.html" data-profile-link>Profile</a></li>
         </ul>
         <span id="auth-links" class="d-flex align-items-center gap-2">
           <a class="nav-link-soft" href="login.html">Log in</a>
@@ -43,42 +42,41 @@
         </label>
       </div>
     </nav>
-    <!-- Mobile tabs -->
     <div class="container d-md-none pb-2">
       <ul class="main-nav main-nav-mobile list-unstyled d-flex gap-2 mb-0">
         <li><a class="nav-link-soft active" href="index.html" aria-current="page">Home</a></li>
         <li><a class="nav-link-soft" href="articles.html">Articles</a></li>
-        <li data-auth="in" hidden><a class="nav-link-soft" href="profile.html">Profile</a></li>
+        <li data-auth="in" hidden><a class="nav-link-soft" href="profile.html" data-profile-link>Profile</a></li>
       </ul>
     </div>
   </header>
 
   <main id="main">
 
-    <!-- Welcome: logged-in users -->
+    <!-- Welcome: logged-in -->
     <section class="container pt-4" data-auth="in" hidden>
       <div class="welcome-banner">
         <div>
           <p class="eyebrow mb-1">Welcome back</p>
-          <h2 class="welcome-title mb-0">Good to see you, <span data-username>@friend</span>.</h2>
+          <h2 class="welcome-title mb-0">Good to see you, <span data-username>friend</span>.</h2>
         </div>
         <div class="d-flex flex-wrap gap-2">
-          <a class="btn btn-primary btn-pill" href="articles.html?new=1">Write an article</a>
+          <button type="button" class="btn btn-primary btn-pill" data-open-compose>Write a post</button>
           <a class="btn btn-outline-soft btn-pill" href="profile.html">Your profile</a>
         </div>
       </div>
     </section>
 
-    <!-- Nudge: logged-out visitors -->
+    <!-- Nudge: logged-out -->
     <section class="container pt-4" data-auth="out">
       <div class="welcome-banner">
         <div>
           <p class="eyebrow mb-1">New here?</p>
-          <h2 class="welcome-title mb-0">Create a free account to publish your own articles.</h2>
+          <h2 class="welcome-title mb-0">Create a free account to share your own posts and resources.</h2>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <a class="btn btn-primary btn-pill" href="register.html">Create account</a>
-          <a class="btn btn-outline-soft btn-pill" href="articles.html">Read articles</a>
+          <a class="btn btn-outline-soft btn-pill" href="articles.html">Read posts</a>
         </div>
       </div>
     </section>
@@ -89,44 +87,37 @@
       <p class="eyebrow">Tech · Business · Ideas</p>
       <h1 class="display-title">Learn it. Build it.<br>Share it.</h1>
       <p class="lead-text">
-        A small, growing home for curious people. Hand-picked resources and articles today,
-        and a space for the community to publish its own ideas tomorrow.
+        A small, growing home for curious people. Share what you know, find what's worth your time, and clock what you love.
       </p>
-      <div class="d-flex flex-wrap gap-3 mt-4">
-        <a class="btn btn-primary btn-pill" href="articles.html">Read articles</a>
-        <a class="btn btn-outline-soft btn-pill" href="#resources">Explore resources</a>
-      </div>
     </section>
 
     <!-- Resources -->
     <section id="resources" class="container section">
-      <header class="section-head">
-        <p class="eyebrow">Resources</p>
-        <h2>Tools and references worth your time</h2>
+      <header class="section-head d-flex justify-content-between align-items-end gap-3">
+        <div>
+          <p class="eyebrow">Resources</p>
+          <h2>Tools and references, shared by the community</h2>
+        </div>
+        <button id="add-resource-btn" class="btn-add" type="button" aria-label="Add a resource" title="Add a resource">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
       </header>
       <div id="resources-grid" class="row g-4" aria-live="polite">
         <div class="col-12"><p class="muted">Loading resources…</p></div>
       </div>
     </section>
 
-    <!-- Community -->
-    <section id="community" class="container section">
-      <div class="community-card">
-        <div class="row align-items-center g-4">
-          <div class="col-lg-8">
-            <p class="eyebrow">Community</p>
-            <h2>Something bigger is coming</h2>
-            <p class="muted mb-0">
-              Publish your own articles on tech, business and niche ideas. Until then, follow along on YouTube and Instagram.
-            </p>
-          </div>
-          <div class="col-lg-4">
-            <div class="d-grid gap-2">
-              <a class="btn btn-primary btn-pill" href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener">YouTube</a>
-              <a class="btn btn-outline-soft btn-pill" href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener">Instagram</a>
-            </div>
-          </div>
+    <!-- Latest posts -->
+    <section id="articles" class="container section">
+      <header class="section-head d-flex justify-content-between align-items-end gap-3">
+        <div>
+          <p class="eyebrow">Latest posts</p>
+          <h2>From the community</h2>
         </div>
+        <a class="link-btn" href="articles.html">See all posts →</a>
+      </header>
+      <div id="articles-list" class="post-feed" data-limit="6" aria-live="polite">
+        <p class="muted">Loading posts…</p>
       </div>
     </section>
 
@@ -138,9 +129,15 @@
         <img class="brand-logo-icon" src="assets/logo-icon.png" alt="" aria-hidden="true" height="32">
         <p class="mb-0 muted small">© <span id="year"></span> The Coded Adventures</p>
       </div>
-      <div class="d-flex gap-3 small">
-        <a href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener">YouTube</a>
-        <a href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener">Instagram</a>
+      <div class="social-links small">
+        <a href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9L15.6 12z"/></svg>
+          <span>YouTube</span>
+        </a>
+        <a href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>Instagram</span>
+        </a>
       </div>
     </div>
   </footer>
@@ -149,7 +146,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/backend.js" defer></script>
+  <script src="js/ui.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/posts.js" defer></script>
+  <script src="js/resources.js" defer></script>
   <script src="js/auth.js" defer></script>
+  <script src="js/compose.js" defer></script>
 </body>
 </html>

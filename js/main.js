@@ -1,8 +1,8 @@
 /* The Coded Adventures: shared site behaviour (every page)
    1. Dark / light switch, remembered per visitor
-   2. Resources from data/content.json (home page)
-   3. Article list from the database (articles page) with a read popup
-   Helpers are shared through window.TCA for profile.js.
+   2. Shared formatting helpers, exposed as window.TCA
+   Posts (posts.js), resources (resources.js), modals and menus (ui.js),
+   accounts (auth.js) and profile (profile.js) have their own files.
 */
 (() => {
   "use strict";
@@ -22,8 +22,8 @@
     return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   };
 
-  // "Posted 7 Dec 2026" and, if it was changed later, "· Edited 9 Dec 2026".
-  // Edited is shown only when updated_at is more than a minute after created_at.
+  // "Posted 7 Dec 2026" and, if changed later, "· Edited 9 Dec 2026".
+  // Edited shows only when updated_at is more than a minute after created_at.
   const dateLine = (a) => {
     const created = new Date(a.created_at);
     const updated = new Date(a.updated_at || a.created_at);
@@ -64,108 +64,8 @@
     });
   };
 
-  /* ---------- Resources (home page) ---------- */
-  const renderResources = (items = []) => {
-    const grid = document.getElementById("resources-grid");
-    if (!grid) return;
-    if (!items.length) {
-      grid.innerHTML = '<div class="col-12"><p class="muted">Resources are on their way.</p></div>';
-      return;
-    }
-    grid.innerHTML = items.map((r) => `
-      <div class="col-md-6 col-lg-4">
-        <article class="res-card">
-          ${r.type ? `<span class="tag">${escapeHTML(r.type)}</span>` : ""}
-          <h3>${escapeHTML(r.title)}</h3>
-          <p>${escapeHTML(r.description)}</p>
-          ${r.url ? `<a class="res-link" href="${escapeHTML(r.url)}" target="_blank" rel="noopener">Open →</a>` : ""}
-        </article>
-      </div>`).join("");
-  };
-
-  /* ---------- Articles (articles page) ---------- */
-  const articleCache = new Map();
-
-  const renderArticles = (items) => {
-    const list = document.getElementById("articles-list");
-    if (!list) return;
-    articleCache.clear();
-    if (!items.length) {
-      list.innerHTML = '<p class="muted">No articles yet. Be the first to publish.</p>';
-      return;
-    }
-    items.forEach((a) => articleCache.set(a.id, a));
-    list.innerHTML = items.map((a) => `
-      <button type="button" class="article-item" data-article-id="${escapeHTML(a.id)}">
-        <div>
-          <p class="article-date mb-1">${escapeHTML(dateLine(a))}</p>
-          <h3>${escapeHTML(a.title)}</h3>
-          <p class="article-meta">by @${escapeHTML(a.author_username)}</p>
-          <p>${escapeHTML(excerpt(a.content))}</p>
-        </div>
-      </button>`).join("");
-  };
-
-  const loadArticles = async () => {
-    const list = document.getElementById("articles-list");
-    const client = window.tcaClient;
-    if (!list) return;
-    if (!client) {
-      list.innerHTML = '<p class="muted">Articles will appear here once the site is connected to its database.</p>';
-      return;
-    }
-    const { data, error } = await client
-      .from("articles")
-      .select("id, title, content, author_username, created_at, updated_at, attachments")
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (error) {
-      console.error(error);
-      list.innerHTML = '<p class="muted">Articles could not be loaded right now.</p>';
-      return;
-    }
-    renderArticles(data || []);
-  };
-
-  /* ---------- Read popup (anyone can open an article) ---------- */
-  const openArticle = (id) => {
-    const a = articleCache.get(id);
-    const modalEl = document.getElementById("read-modal");
-    if (!a || !modalEl) return;
-
-    document.getElementById("read-title").textContent = a.title;
-    document.getElementById("read-meta").textContent = `by @${a.author_username} · ${dateLine(a)}`;
-    document.getElementById("read-body").textContent = a.content;
-
-    const files = document.getElementById("read-files");
-    const atts = Array.isArray(a.attachments) ? a.attachments : [];
-    files.innerHTML = atts.length
-      ? `<h3 class="h6 mt-4 mb-2">Attachments</h3><ul class="file-list">${atts.map((f) =>
-          `<li><a href="${escapeHTML(f.url)}" target="_blank" rel="noopener">${escapeHTML(f.name)}</a></li>`).join("")}</ul>`
-      : "";
-
-    window.bootstrap?.Modal.getOrCreateInstance(modalEl).show();
-  };
-
-  document.getElementById("articles-list")?.addEventListener("click", (e) => {
-    const item = e.target.closest("[data-article-id]");
-    if (item) openArticle(item.dataset.articleId);
-  });
-
-  // compose.js dispatches this after publishing.
-  document.addEventListener("tca:article-added", loadArticles);
-
   /* ---------- Init ---------- */
   initTheme();
-
-  if (document.getElementById("resources-grid")) {
-    fetch("data/content.json", { cache: "no-cache" })
-      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then((data) => renderResources(data.resources || []))
-      .catch((err) => { console.error("Could not load resources:", err); renderResources([]); });
-  }
-
-  if (document.getElementById("articles-list")) loadArticles();
 
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();

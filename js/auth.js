@@ -1,25 +1,31 @@
-/* Registration, log-in, log-out and header state (uses Supabase Auth).
+/* Registration, log-in (username or email), log-out and header state (Supabase Auth).
    Passwords are handled entirely by Supabase; this file never stores them.
-   Dispatches "tca:auth-changed" with { profile } whenever the user changes.
+   Dispatches "tca:auth-changed" with { profile, userId } on every change.
 */
 (() => {
   "use strict";
 
   const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
-
-  const esc = (value = "") =>
-    String(value).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
+  const { escapeHTML: esc } = window.TCA;
 
   const sb = () => window.tcaClient;
   const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
   /* ---------- Profile and header ---------- */
   const loadProfile = async (userId) => {
-    const { data, error } = await sb().from("profiles").select("username").eq("id", userId).maybeSingle();
+    const { data, error } = await sb().from("profiles").select("username, avatar_url").eq("id", userId).maybeSingle();
     if (error) console.error(error);
     return data || null;
+  };
+
+  // Elements with data-auth="in" show only when logged in; data-auth="out" only when logged out.
+  const applyAuthVisibility = (profile) => {
+    document.querySelectorAll('[data-auth="in"]').forEach((el) => (el.hidden = !profile));
+    document.querySelectorAll('[data-auth="out"]').forEach((el) => (el.hidden = Boolean(profile)));
+    document.querySelectorAll("[data-username]").forEach((el) => (el.textContent = profile ? profile.username : ""));
+    document.querySelectorAll("[data-profile-link]").forEach((el) => {
+      el.textContent = profile ? `@${profile.username}` : "Profile";
+    });
   };
 
   const renderHeader = (profile) => {
@@ -37,23 +43,18 @@
     }
   };
 
-  // Elements marked data-auth="in" show only when logged in; data-auth="out" only when logged out.
-  const applyAuthVisibility = (profile) => {
-    document.querySelectorAll('[data-auth="in"]').forEach((el) => (el.hidden = !profile));
-    document.querySelectorAll('[data-auth="out"]').forEach((el) => (el.hidden = Boolean(profile)));
-    document.querySelectorAll("[data-username]").forEach((el) => (el.textContent = profile ? profile.username : ""));
-  };
-
   const handleSession = async (session) => {
     const profile = session ? await loadProfile(session.user.id) : null;
     renderHeader(profile);
     applyAuthVisibility(profile);
-    document.dispatchEvent(new CustomEvent("tca:auth-changed", { detail: { profile } }));
+    document.dispatchEvent(new CustomEvent("tca:auth-changed", {
+      detail: { profile, userId: session ? session.user.id : null }
+    }));
   };
 
   /* ---------- Form helpers ---------- */
   const setFieldError = (form, name, message) => {
-    const input = form.querySelector(`[name="${name}"]`);
+    const input = form.querySelector(`[name="${name}"]`) || form.querySelector(`#${name}`);
     const feedback = form.querySelector(`[data-for="${name}"]`);
     if (input) input.classList.toggle("is-invalid", Boolean(message));
     if (feedback) feedback.textContent = message;
@@ -68,11 +69,20 @@
 
   const setBusy = (form, busy) => {
     const btn = form.querySelector('button[type="submit"]');
-    if (btn) { btn.disabled = busy; btn.dataset.label ??= btn.textContent; btn.textContent = busy ? "Please wait…" : btn.dataset.label; }
+    if (!btn) return;
+    btn.dataset.label ??= btn.textContent;
+    btn.disabled = busy;
+    btn.textContent = busy ? "Please wait…" : btn.dataset.label;
   };
 
   const notConfigured = (form) =>
     setStatus(form, "error", "Accounts are not connected yet. The site owner needs to add the Supabase keys.");
+
+  // Where to go after logging in: ?next=profile.html (same site only), else home.
+  const nextPage = () => {
+    const next = new URLSearchParams(location.search).get("next");
+    return next && /^[a-z0-9_-]+\.html$/i.test(next) ? next : "index.html";
+  };
 
   /* ---------- Register ---------- */
   const registerForm = document.getElementById("register-form");
@@ -88,25 +98,19 @@
       const confirm = data.confirm || "";
       let ok = true;
 
-      const usernameErr = USERNAME_RE.test(username)
-        ? "" : "Use 3–20 letters, numbers or underscores.";
-      setFieldError(registerForm, "username", usernameErr);
-      if (usernameErr) ok = false;
-
+      const usernameErr = USERNAME_RE.test(username) ? "" : "Use 3–20 letters, numbers or underscores.";
+      setFieldError(registerForm, "username", usernameErr); if (usernameErr) ok = false;
       setFieldError(registerForm, "email", isEmail(email) ? "" : "Please enter a valid email.");
       if (!isEmail(email)) ok = false;
-
       setFieldError(registerForm, "password", password.length >= 8 ? "" : "Use at least 8 characters.");
       if (password.length < 8) ok = false;
-
-      setFieldError(registerForm, "confirm", confirm === password && confirm ? "" : "Passwords do not match.");
-      if (confirm !== password || !confirm) ok = false;
+      const confirmErr = confirm === password && confirm ? "" : "Passwords do not match.";
+      setFieldError(registerForm, "confirm", confirmErr); if (confirmErr) ok = false;
 
       if (!ok) return setStatus(registerForm, "error", "Please fix the highlighted fields.");
 
       setBusy(registerForm, true);
       try {
-        // Check the username is free before creating the account.
         const { data: taken } = await sb().from("profiles").select("id").eq("username", username).maybeSingle();
         if (taken) {
           setFieldError(registerForm, "username", "That username is already taken.");
@@ -116,10 +120,7 @@
         const { data: res, error } = await sb().auth.signUp({
           email,
           password,
-          options: {
-            data: { username },
-            emailRedirectTo: new URL("login.html", location.href).href
-          }
+          options: { data: { username }, emailRedirectTo: new URL("login.html", location.href).href }
         });
         if (error) throw error;
 
@@ -137,7 +138,7 @@
     });
   }
 
-  /* ---------- Log in ---------- */
+  /* ---------- Log in (username or email) ---------- */
   const loginForm = document.getElementById("login-form");
   if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {
@@ -145,24 +146,37 @@
       if (!sb()) return notConfigured(loginForm);
 
       const data = Object.fromEntries(new FormData(loginForm));
-      const email = (data.email || "").trim().toLowerCase();
+      const identifier = (data.identifier || "").trim();
+      const password = data.password || "";
       let ok = true;
 
-      setFieldError(loginForm, "email", isEmail(email) ? "" : "Please enter a valid email.");
-      if (!isEmail(email)) ok = false;
-      setFieldError(loginForm, "password", data.password ? "" : "Please enter your password.");
-      if (!data.password) ok = false;
+      setFieldError(loginForm, "identifier", identifier ? "" : "Enter your username or email.");
+      if (!identifier) ok = false;
+      setFieldError(loginForm, "password", password ? "" : "Please enter your password.");
+      if (!password) ok = false;
       if (!ok) return setStatus(loginForm, "error", "Please fix the highlighted fields.");
 
       setBusy(loginForm, true);
       try {
-        const { error } = await sb().auth.signInWithPassword({ email, password: data.password });
+        // A username is looked up to its email (the database returns only the email).
+        let email = identifier.toLowerCase();
+        if (!isEmail(email)) {
+          const { data: found, error: lookupErr } = await sb().rpc("email_for_username", { p_username: email });
+          if (lookupErr) throw lookupErr;
+          if (!found) throw new Error("Username or password is incorrect.");
+          email = found;
+        }
+
+        const { error } = await sb().auth.signInWithPassword({ email, password });
         if (error) throw error;
-        setStatus(loginForm, "success", "Logged in. Taking you to the home page…");
-        setTimeout(() => { location.href = "index.html"; }, 700);
+
+        setStatus(loginForm, "success", "Logged in. Taking you back…");
+        setTimeout(() => { location.href = nextPage(); }, 600);
       } catch (err) {
-        setStatus(loginForm, "error", err.message === "Invalid login credentials"
-          ? "Email or password is incorrect." : (err.message || "Could not log in. Please try again."));
+        const msg = err.message === "Invalid login credentials"
+          ? "Username/email or password is incorrect."
+          : (err.message || "Could not log in. Please try again.");
+        setStatus(loginForm, "error", msg);
       } finally {
         setBusy(loginForm, false);
       }
@@ -172,6 +186,8 @@
   /* ---------- Init ---------- */
   if (!sb()) {
     renderHeader(null);
+    applyAuthVisibility(null);
+    document.dispatchEvent(new CustomEvent("tca:auth-changed", { detail: { profile: null, userId: null } }));
     return;
   }
   // Fires once on load with the current session, then on every change.

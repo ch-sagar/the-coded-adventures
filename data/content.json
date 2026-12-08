@@ -1,22 +1,3 @@
 {
-  "resources": [
-    {
-      "title": "Python Basics, Starter Scripts",
-      "description": "Short, runnable scripts from the channel's Python Basics series. Read them, break them, rebuild them.",
-      "type": "Code",
-      "url": "https://www.youtube.com/@TheCodedAdventures"
-    },
-    {
-      "title": "RAG Architecture, Explained Simply",
-      "description": "The diagrams and notes behind the retrieval-augmented generation video, in one place.",
-      "type": "Guide",
-      "url": "https://www.youtube.com/@TheCodedAdventures"
-    },
-    {
-      "title": "AI Agents, a Plain-English Primer",
-      "description": "What an agent actually is, how it loops, and where it goes wrong. Start here before the frameworks.",
-      "type": "Reading",
-      "url": "https://www.youtube.com/@TheCodedAdventures"
-    }
-  ]
+  "resources": []
 }

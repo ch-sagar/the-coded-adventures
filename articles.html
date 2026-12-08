@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Articles · The Coded Adventures</title>
-  <meta name="description" content="Every article published on The Coded Adventures.">
+  <title>Posts · The Coded Adventures</title>
+  <meta name="description" content="Every post published on The Coded Adventures.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
   <link href="css/features.css" rel="stylesheet">
+  <link href="css/social.css" rel="stylesheet">
 </head>
 <body>
 
@@ -27,8 +28,8 @@
       <div class="d-flex align-items-center gap-2 gap-md-3">
         <ul class="main-nav list-unstyled d-none d-md-flex mb-0">
           <li><a class="nav-link-soft" href="index.html">Home</a></li>
-          <li><a class="nav-link-soft active" href="articles.html" aria-current="page">Articles</a></li>
-          <li data-auth="in" hidden><a class="nav-link-soft" href="profile.html">Profile</a></li>
+          <li><a class="nav-link-soft active" href="articles.html" aria-current="page">Posts</a></li>
+          <li data-auth="in" hidden><a class="nav-link-soft" href="profile.html" data-profile-link>Profile</a></li>
         </ul>
         <span id="auth-links" class="d-flex align-items-center gap-2">
           <a class="nav-link-soft" href="login.html">Log in</a>
@@ -44,8 +45,8 @@
     <div class="container d-md-none pb-2">
       <ul class="main-nav main-nav-mobile list-unstyled d-flex gap-2 mb-0">
         <li><a class="nav-link-soft" href="index.html">Home</a></li>
-        <li><a class="nav-link-soft active" href="articles.html" aria-current="page">Articles</a></li>
-        <li data-auth="in" hidden><a class="nav-link-soft" href="profile.html">Profile</a></li>
+        <li><a class="nav-link-soft active" href="articles.html" aria-current="page">Posts</a></li>
+        <li data-auth="in" hidden><a class="nav-link-soft" href="profile.html" data-profile-link>Profile</a></li>
       </ul>
     </div>
   </header>
@@ -53,17 +54,15 @@
   <main id="main" class="container section page-top">
     <header class="section-head d-flex justify-content-between align-items-end gap-3">
       <div>
-        <p class="eyebrow">Articles</p>
+        <p class="eyebrow">Posts</p>
         <h1 class="page-title">Writing from the community</h1>
       </div>
-      <button id="add-article-btn" class="btn-add" type="button"
-              data-bs-toggle="modal" data-bs-target="#compose-modal"
-              aria-label="Add an article" title="Add an article">
+      <button class="btn-add" type="button" data-open-compose aria-label="Write a post" title="Write a post">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </header>
-    <div id="articles-list" class="article-list" aria-live="polite">
-      <p class="muted">Loading articles…</p>
+    <div id="articles-list" class="post-feed" aria-live="polite">
+      <p class="muted">Loading posts…</p>
     </div>
   </main>
 
@@ -73,98 +72,26 @@
         <img class="brand-logo-icon" src="assets/logo-icon.png" alt="" aria-hidden="true" height="32">
         <p class="mb-0 muted small">© <span id="year"></span> The Coded Adventures</p>
       </div>
-      <div class="d-flex gap-3 small">
-        <a href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener">YouTube</a>
-        <a href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener">Instagram</a>
+      <div class="social-links small">
+        <a href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9L15.6 12z"/></svg>
+          <span>YouTube</span>
+        </a>
+        <a href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>Instagram</span>
+        </a>
       </div>
     </div>
   </footer>
-
-  <!-- Add-article modal -->
-  <div class="modal fade" id="compose-modal" tabindex="-1" aria-labelledby="compose-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div id="compose-login-prompt" class="modal-body d-none">
-          <h5 class="modal-title mb-2">Log in to publish</h5>
-          <p class="muted">Anyone can read articles. You need an account to publish one.</p>
-          <div class="d-flex gap-2 flex-wrap">
-            <a class="btn btn-primary btn-pill" href="login.html">Log in</a>
-            <a class="btn btn-outline-soft btn-pill" href="register.html">Create account</a>
-          </div>
-        </div>
-        <form id="compose-form" novalidate>
-          <div class="modal-header">
-            <div>
-              <h5 class="modal-title" id="compose-title">New article</h5>
-              <p id="compose-author" class="muted small mb-0 mt-1"></p>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-
-          <div class="modal-body">
-            <div class="mb-4">
-              <label for="compose-title-input" class="form-label">Title</label>
-              <input id="compose-title-input" name="title" type="text" class="form-control"
-                     maxlength="200" required aria-describedby="title-count">
-              <div class="d-flex justify-content-between">
-                <div class="invalid-feedback" data-for="title"></div>
-                <div id="title-count" class="char-count">0 / 200</div>
-              </div>
-            </div>
-
-            <div class="mb-4">
-              <label for="compose-content" class="form-label">Content</label>
-              <textarea id="compose-content" name="content" class="form-control" rows="8"
-                        maxlength="2000" required aria-describedby="content-count"></textarea>
-              <div class="d-flex justify-content-between">
-                <div class="invalid-feedback" data-for="content"></div>
-                <div id="content-count" class="char-count">0 / 2000</div>
-              </div>
-            </div>
-
-            <div class="mb-2">
-              <label for="compose-files" class="form-label">Attachments <span class="muted small">(optional, up to 5 files, 10 MB each)</span></label>
-              <input id="compose-files" name="files" type="file" class="form-control" multiple
-                     accept="image/*,.pdf,.md,.txt,.docx">
-              <ul id="file-list" class="file-list mt-2 mb-0"></ul>
-              <div class="invalid-feedback d-block" data-for="files"></div>
-            </div>
-          </div>
-
-          <div class="px-4 pb-0"><div id="compose-status" class="form-status" role="status" aria-live="polite"></div></div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-outline-soft btn-pill" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-pill">Submit</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Read-article popup -->
-  <div class="modal fade" id="read-modal" tabindex="-1" aria-labelledby="read-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <div>
-            <h5 class="modal-title" id="read-title"></h5>
-            <p id="read-meta" class="muted small mb-0 mt-1"></p>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div id="read-body" class="read-body"></div>
-          <div id="read-files"></div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/backend.js" defer></script>
+  <script src="js/ui.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/posts.js" defer></script>
   <script src="js/auth.js" defer></script>
   <script src="js/compose.js" defer></script>
 </body>
