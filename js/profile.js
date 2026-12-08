@@ -596,17 +596,33 @@
   $("#logout-profile")?.addEventListener("click", () => sb().auth.signOut());
 
   /* ---------- Logged-out visitors: the profile page is not shown ---------- */
-  document.addEventListener("tca:auth-changed", async (e) => {
-    if (!e.detail.profile) {
-      user = null;
-      // Send them to log in instead of showing a profile.
-      window.location.replace("login.html");
-      return;
-    }
+  // Loads everything the profile shows. Safe to call more than once.
+  const loadAll = async () => {
     await loadProfileInfo();
     await Promise.all([loadMyArticles(), loadMyResources()]);
     showTab(tab);
+  };
+
+  // Send logged-out visitors to log in instead of showing a profile.
+  const requireLogin = () => {
+    user = null;
+    window.location.replace("login.html");
+  };
+
+  // On a fresh page load the auth-changed event can fire before this script is listening,
+  // so load from the current session directly. Later logins and logouts come through the event.
+  const init = async () => {
+    const { data: { session } } = await sb().auth.getSession();
+    if (!session) return requireLogin();
+    await loadAll();
+  };
+
+  document.addEventListener("tca:auth-changed", (e) => {
+    if (!e.detail.profile) return requireLogin();
+    loadAll();
   });
+
+  init();
 
   document.addEventListener("tca:article-added", loadMyArticles);
   document.addEventListener("tca:resource-added", loadMyResources);
