@@ -28,8 +28,9 @@
     if (!holder) return;
     if (profile) {
       holder.innerHTML = `
-        <span class="nav-link-soft d-none d-md-inline">@${esc(profile.username)}</span>
         <button type="button" class="btn btn-outline-soft btn-pill btn-sm" id="logout-btn">Log out</button>`;
+      // The nav item (hidden when logged out) is the username and links to the profile.
+      document.querySelectorAll("[data-nav-profile]").forEach((el) => (el.textContent = `@${profile.username}`));
       document.getElementById("logout-btn")?.addEventListener("click", () => sb().auth.signOut());
     } else {
       holder.innerHTML = `
