@@ -15,7 +15,7 @@
     `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
   const HEART = icon('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>');
   const COMMENT = icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
-  const CLOCK = icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+  const PINCH = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" stroke="#000000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.4 15.4 C5.9 14.1 5.6 12.2 6.6 11.1 L8.3 9.4 L8.1 6.1 C8 4.6 9.1 3.5 10.5 3.6 C11.6 3.7 12.2 4.5 12.2 5.5 V9.8 V7.4 C12.2 6.3 13 5.6 13.9 5.7 C14.8 5.8 15.4 6.5 15.4 7.5 V10.1 C15.4 9.3 16.1 8.7 16.9 8.8 C17.8 8.9 18.4 9.6 18.4 10.5 V13.6 C18.4 17.4 16.1 20.4 12.6 20.4 H11.6 C9.8 20.4 8.5 19.4 7.4 17.5 Z"/><path d="M10 4.4 C9 5.5 9.5 6.9 10.7 6.9 C11.4 6.9 11.9 6.4 12 5.7" fill="none"/></svg>`;
   const SHARE = icon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>');
 
   let user = null;            // { id } when logged in
@@ -121,8 +121,8 @@
           ${HEART}<span data-count="likes">${p.likes}</span><span class="visually-hidden">likes</span>
         </button>
         <button type="button" class="post-btn${p.clocked ? " is-clocked" : ""}" data-action="clock" aria-pressed="${p.clocked}"
-                title="Clock it">
-          ${CLOCK}<span class="clock-label">Clock it</span><span data-count="clocks">${p.clocks}</span><span class="visually-hidden">clocks</span>
+                aria-label="Clock it" title="Clock it">
+          ${PINCH}<span data-count="clocks">${p.clocks}</span><span class="visually-hidden">clocks</span>
         </button>
         <button type="button" class="post-btn" data-action="comments" aria-expanded="false">
           ${COMMENT}<span data-count="comments">${p.comments}</span><span class="visually-hidden">comments</span>

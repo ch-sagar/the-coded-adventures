@@ -609,6 +609,7 @@
   });
 
   document.addEventListener("tca:article-added", loadMyArticles);
+  document.addEventListener("tca:resource-added", loadMyResources);
 
   // Remember the chosen view between visits.
   try {
