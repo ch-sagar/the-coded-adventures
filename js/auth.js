@@ -109,6 +109,9 @@
       setFieldError(registerForm, "username", usernameErr);
       if (usernameErr) ok = false;
 
+      setFieldError(registerForm, "avatar", data.avatar ? "" : "Please choose an avatar.");
+      if (!data.avatar) ok = false;
+
       setFieldError(registerForm, "email", isEmail(email) ? "" : "Please enter a valid email.");
       if (!isEmail(email)) ok = false;
 

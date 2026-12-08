@@ -18,6 +18,7 @@
   const RES_TITLE_MAX = 100;
   const RES_DESC_MAX = 500;
   const VIEW_KEY = "tca-profile-view";
+  const AVATAR_NAMES = ["Byte", "Pixel", "Circuit", "Nano", "Volt", "Chip"];
   const PRESET_AVATARS = [1, 2, 3, 4, 5, 6].map((n) => `assets/avatars/avatar-${n}.png`);
 
   let user = null;        // { id, email }
@@ -113,8 +114,8 @@
     if (!box) return;
     box.innerHTML = PRESET_AVATARS.map((src, i) => `
       <button type="button" class="avatar-preset" role="radio" aria-checked="${src === selectedPreset}"
-              aria-label="Default picture ${i + 1}" data-src="${src}">
-        <img src="${src}" alt="">
+              aria-label="${AVATAR_NAMES[i]}" title="${AVATAR_NAMES[i]}" data-src="${src}">
+        <img src="${src}" alt=""><span class="avatar-name">${AVATAR_NAMES[i]}</span>
       </button>`).join("");
   };
 
