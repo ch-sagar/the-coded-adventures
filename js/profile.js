@@ -9,10 +9,10 @@
   if (!root) return;
 
   const sb = () => window.tcaClient;
-  const { escapeHTML, formatDate, dateLine, excerpt, coverFor, placeholderStyle } = window.TCA;
+  const { escapeHTML, formatDate, dateLine, excerpt, coverFor, placeholderStyle, plainPreview, articleLink } = window.TCA;
 
   const TITLE_MAX = 200;
-  const CONTENT_MAX = 2000;
+  const CONTENT_MAX = 10000;
   const BIO_MAX = 160;
   const AVATAR_MAX_MB = 2;
   const RES_TITLE_MAX = 100;
@@ -277,9 +277,9 @@
       <div class="flex-grow-1 min-w-0">
         <p class="article-date mb-1">${escapeHTML(dateLine(a))}</p>
         <h3 class="my-article-title">
-          <a href="articles.html#${escapeHTML(a.id)}" class="text-reset">${escapeHTML(a.title)}</a>
+          <a href="${articleLink(a.id)}" class="text-reset">${escapeHTML(a.title)}</a>
         </h3>
-        <p class="mb-0 muted">${escapeHTML(excerpt(a.content, 140))}</p>
+        <p class="mb-0 muted">${escapeHTML(plainPreview(a.content, 140))}</p>
       </div>
       ${itemMenu(a.title, "article", a.id)}
     </article>`;
@@ -291,7 +291,7 @@
       : `<div class="grid-cover grid-cover--placeholder" style="${placeholderStyle(a.title)}" aria-hidden="true"><span>${escapeHTML((a.title || "?").charAt(0).toUpperCase())}</span></div>`;
     return `
     <article class="grid-item" data-id="${escapeHTML(a.id)}">
-      <a class="grid-link" href="articles.html#${escapeHTML(a.id)}" aria-label="Read ${escapeHTML(a.title)}">${media}</a>
+      <a class="grid-link" href="${articleLink(a.id)}" aria-label="Read ${escapeHTML(a.title)}">${media}</a>
       <div class="grid-meta">
         <div class="my-article-head">
           <h3 class="grid-title">${escapeHTML(a.title)}</h3>
@@ -612,6 +612,7 @@
   // On a fresh page load the auth-changed event can fire before this script is listening,
   // so load from the current session directly. Later logins and logouts come through the event.
   const init = async () => {
+    if (!sb()) return;
     const { data: { session } } = await sb().auth.getSession();
     if (!session) return requireLogin();
     await loadAll();

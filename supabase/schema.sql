@@ -42,7 +42,7 @@ create table if not exists public.articles (
   author_id uuid not null references public.profiles (id) on delete cascade,
   author_username text not null,
   title text not null check (char_length(title) between 1 and 200),
-  content text not null check (char_length(content) between 1 and 2000),
+  content text not null check (char_length(content) between 1 and 10000),
   attachments jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );

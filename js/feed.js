@@ -8,7 +8,7 @@
   const feed = document.getElementById("post-feed");
   if (!feed) return;
 
-  const { escapeHTML, formatDate, dateLine, excerpt, imagesFor, avatarHTML } = window.TCA;
+  const { escapeHTML, formatDate, dateLine, excerpt, imagesFor, avatarHTML, renderMarkdown, articleLink } = window.TCA;
   const COMMENT_MAX = 500;
 
   const icon = (path) =>
@@ -21,7 +21,7 @@
   let user = null;            // { id } when logged in
   const posts = new Map();    // article id -> { article, avatar, likes, liked, clocks, clocked, comments }
 
-  const linkFor = (id) => new URL(`articles.html#${id}`, location.href).href;
+  const linkFor = (id) => new URL(articleLink(id), location.href).href;
 
   // Restart a CSS animation on a button (used for the like pop and the clock burst).
   const animate = (btn, cls) => {
@@ -111,10 +111,10 @@
         </div>
       </header>
       <div class="post-body">
-        <h3 class="post-title"><a href="articles.html#${escapeHTML(id)}">${escapeHTML(a.title)}</a></h3>
+        <h3 class="post-title"><a href="${articleLink(id)}">${escapeHTML(a.title)}</a></h3>
         ${media}
-        <p class="post-excerpt">${escapeHTML(excerpt(a.content, preview))}</p>
-        ${truncated ? `<a class="post-more" href="articles.html#${escapeHTML(id)}">Read more</a>` : ""}
+        <div class="post-excerpt md-preview">${renderMarkdown(a.content.slice(0, preview))}</div>
+        ${truncated ? `<a class="post-more" href="${articleLink(id)}">Read more</a>` : ""}
       </div>
       <div class="post-actions">
         <button type="button" class="post-btn${p.liked ? " is-active" : ""}" data-action="like" aria-pressed="${p.liked}">

@@ -57,7 +57,26 @@
     .filter((f) => IMAGE_EXT.test(f.name || ""))
     .map((f) => f.url);
 
-  window.TCA = { escapeHTML, formatDate, dateLine, excerpt, coverFor, imagesFor, placeholderStyle, avatarHTML };
+  /* ---------- Markdown ---------- */
+  // Articles are stored as Markdown. Output is sanitised, so scripts and unsafe links are removed.
+  const renderMarkdown = (text = "") => {
+    const md = window.marked;
+    const purify = window.DOMPurify;
+    if (!md || !purify) return escapeHTML(String(text)).replace(/\n/g, "<br>");
+    return purify.sanitize(md.parse(String(text), { gfm: true, breaks: true }));
+  };
+
+  // Plain-text preview of Markdown, for one-line summaries.
+  const plainPreview = (text = "", max = 140) => {
+    const div = document.createElement("div");
+    div.innerHTML = renderMarkdown(text);
+    return excerpt(div.textContent.replace(/\s+/g, " ").trim(), max);
+  };
+
+  // Each article opens on its own page.
+  const articleLink = (id) => `article.html?id=${encodeURIComponent(id)}`;
+
+  window.TCA = { escapeHTML, formatDate, dateLine, excerpt, coverFor, imagesFor, placeholderStyle, avatarHTML, renderMarkdown, plainPreview, articleLink };
 
   /* ---------- Theme ---------- */
   const systemPrefersDark = () =>
@@ -141,26 +160,19 @@
   });
 
   /* ---------- Articles (articles page) ---------- */
-  const articleCache = new Map();
-
+  // Each article is a horizontal card that opens its own page.
   const renderArticles = (items) => {
     const list = document.getElementById("articles-list");
     if (!list) return;
-    articleCache.clear();
     if (!items.length) {
       list.innerHTML = '<p class="muted">No articles yet. Be the first to publish.</p>';
       return;
     }
-    items.forEach((a) => articleCache.set(a.id, a));
     list.innerHTML = items.map((a) => `
-      <button type="button" class="article-item" data-article-id="${escapeHTML(a.id)}">
-        <div>
-          <p class="article-date mb-1">${escapeHTML(dateLine(a))}</p>
-          <h3>${escapeHTML(a.title)}</h3>
-          <p class="article-meta">by @${escapeHTML(a.author_username)}</p>
-          <p>${escapeHTML(excerpt(a.content))}</p>
-        </div>
-      </button>`).join("");
+      <a class="article-card" href="${articleLink(a.id)}">
+        <h3 class="article-card-title">${escapeHTML(a.title)}</h3>
+        <p class="article-card-meta">by @${escapeHTML(a.author_username)} · ${escapeHTML(dateLine(a))}</p>
+      </a>`).join("");
   };
 
   const loadArticles = async () => {
@@ -173,7 +185,7 @@
     }
     const { data, error } = await client
       .from("articles")
-      .select("id, title, content, author_username, created_at, updated_at, attachments")
+      .select("id, title, author_username, created_at, updated_at")
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) {
@@ -182,39 +194,13 @@
       return;
     }
     renderArticles(data || []);
-    openFromHash();
   };
 
-  /* ---------- Read popup (anyone can open an article) ---------- */
-  const openArticle = (id) => {
-    const a = articleCache.get(id);
-    const modalEl = document.getElementById("read-modal");
-    if (!a || !modalEl) return;
-
-    document.getElementById("read-title").textContent = a.title;
-    document.getElementById("read-meta").textContent = `by @${a.author_username} · ${dateLine(a)}`;
-    document.getElementById("read-body").textContent = a.content;
-
-    const files = document.getElementById("read-files");
-    const atts = Array.isArray(a.attachments) ? a.attachments : [];
-    files.innerHTML = atts.length
-      ? `<h3 class="h6 mt-4 mb-2">Attachments</h3><ul class="file-list">${atts.map((f) =>
-          `<li><a href="${escapeHTML(f.url)}" target="_blank" rel="noopener">${escapeHTML(f.name)}</a></li>`).join("")}</ul>`
-      : "";
-
-    window.bootstrap?.Modal.getOrCreateInstance(modalEl).show();
-  };
-
-  // Links like articles.html#<id> (from the home feed or a profile) open that article.
-  const openFromHash = () => {
+  // Old links like articles.html#<id> go to the article's own page.
+  const redirectOldHash = () => {
     const id = decodeURIComponent(location.hash.slice(1));
-    if (id && articleCache.has(id)) openArticle(id);
+    if (id && document.getElementById("articles-list")) location.replace(articleLink(id));
   };
-
-  document.getElementById("articles-list")?.addEventListener("click", (e) => {
-    const item = e.target.closest("[data-article-id]");
-    if (item) openArticle(item.dataset.articleId);
-  });
 
   // compose.js dispatches this after publishing.
   document.addEventListener("tca:article-added", loadArticles);
@@ -243,6 +229,7 @@
 
   if (document.getElementById("resources-grid")) loadResources();
 
+  redirectOldHash();
   if (document.getElementById("articles-list")) loadArticles();
 
   const year = document.getElementById("year");

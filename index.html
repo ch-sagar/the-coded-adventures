@@ -183,10 +183,10 @@
             <div class="mb-4">
               <label for="compose-content" class="form-label">Content</label>
               <textarea id="compose-content" name="content" class="form-control" rows="8"
-                        maxlength="2000" required aria-describedby="content-count"></textarea>
+                        maxlength="10000" required aria-describedby="content-count"></textarea>
               <div class="d-flex justify-content-between">
                 <div class="invalid-feedback" data-for="content"></div>
-                <div id="content-count" class="char-count">0 / 2000</div>
+                <div id="content-count" class="char-count">0 / 10000</div>
               </div>
             </div>
 
@@ -328,6 +328,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/backend.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/auth.js" defer></script>
   <script src="js/feed.js" defer></script>

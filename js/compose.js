@@ -10,7 +10,7 @@
   if (!form) return;
 
   const TITLE_MAX = 200;
-  const CONTENT_MAX = 2000;
+  const CONTENT_MAX = 10000;
   const MAX_FILES = 5;
   const MAX_FILE_MB = 10;
 
