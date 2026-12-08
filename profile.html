@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Profile · The Coded Adventures</title>
+  <title>Your profile · The Coded Adventures</title>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,6 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
   <link href="css/features.css" rel="stylesheet">
-  <link href="css/social.css" rel="stylesheet">
 </head>
 <body>
 
@@ -28,9 +27,12 @@
         <ul class="main-nav list-unstyled d-none d-md-flex mb-0">
           <li><a class="nav-link-soft" href="index.html">Home</a></li>
           <li><a class="nav-link-soft" href="articles.html">Articles</a></li>
-          <li data-auth="in" hidden><a class="nav-link-soft active" href="profile.html" aria-current="page" data-profile-link>Profile</a></li>
+          <li data-auth="in" hidden><a class="nav-link-soft active" href="profile.html" aria-current="page">Profile</a></li>
         </ul>
-        <span id="auth-links" class="d-flex align-items-center gap-2"></span>
+        <span id="auth-links" class="d-flex align-items-center gap-2">
+          <a class="nav-link-soft" href="login.html">Log in</a>
+          <a class="btn btn-primary btn-pill btn-sm" href="register.html">Register</a>
+        </span>
         <label class="theme-switch" title="Toggle dark mode">
           <input type="checkbox" id="theme-switch" role="switch" aria-label="Dark mode">
           <span class="track" aria-hidden="true"><span class="knob"></span></span>
@@ -42,63 +44,54 @@
       <ul class="main-nav main-nav-mobile list-unstyled d-flex gap-2 mb-0">
         <li><a class="nav-link-soft" href="index.html">Home</a></li>
         <li><a class="nav-link-soft" href="articles.html">Articles</a></li>
-        <li data-auth="in" hidden><a class="nav-link-soft active" href="profile.html" aria-current="page" data-profile-link>Profile</a></li>
+        <li data-auth="in" hidden><a class="nav-link-soft active" href="profile.html" aria-current="page">Profile</a></li>
       </ul>
     </div>
   </header>
 
-  <!-- Hidden until we know the visitor is logged in; logged-out visitors are sent to log in. -->
-  <main id="main" class="container page-top" hidden>
-    <section class="profile-head">
-      <div id="profile-avatar" class="profile-avatar-wrap"></div>
-      <div class="flex-grow-1 min-w-0">
-        <h1 class="page-title mb-1">@<span data-username>username</span></h1>
-        <p class="profile-bio mb-2" id="profile-bio"></p>
-        <p class="muted small mb-0">
-          <span data-email></span>
-          <span class="mx-2" aria-hidden="true">·</span>
-          Joined <span data-joined></span>
-        </p>
-      </div>
-      <div class="d-flex flex-wrap gap-2">
-        <button id="open-profile-edit" type="button" class="btn btn-outline-soft btn-pill">Edit profile</button>
-        <button type="button" class="btn btn-primary btn-pill" data-open-compose>New post</button>
-        <button id="logout-profile" type="button" class="btn btn-outline-soft btn-pill">Log out</button>
+  <main id="main" class="container page-top">
+
+    <!-- Logged-out gate -->
+    <section data-auth="out" class="auth-gate">
+      <p class="eyebrow">Your profile</p>
+      <h1 class="page-title">Log in to see your articles</h1>
+      <p class="muted">Your published articles, with edit and delete options, live here once you're logged in.</p>
+      <div class="d-flex gap-2 flex-wrap mt-3">
+        <a class="btn btn-primary btn-pill" href="login.html">Log in</a>
+        <a class="btn btn-outline-soft btn-pill" href="register.html">Create account</a>
       </div>
     </section>
 
-    <div class="profile-stats">
-      <span><strong data-count="posts">0</strong> posts</span>
-      <span><strong data-count="resources">0</strong> resources</span>
-    </div>
-
-    <div class="profile-tabs-bar">
-      <div class="profile-tabs" role="tablist" aria-label="Your content">
-        <button type="button" class="profile-tab active" role="tab" id="tab-posts" aria-selected="true" aria-controls="panel-posts" data-tab="posts">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          <span>Posts</span>
-        </button>
-        <button type="button" class="profile-tab" role="tab" id="tab-resources" aria-selected="false" aria-controls="panel-resources" data-tab="resources" tabindex="-1">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-          <span>Resources</span>
-        </button>
+    <!-- Logged-in profile -->
+    <section data-auth="in" hidden>
+      <div class="profile-card">
+        <div class="profile-avatar" aria-hidden="true" data-initial>T</div>
+        <div class="flex-grow-1">
+          <p class="eyebrow mb-1">Profile</p>
+          <h1 class="page-title mb-1">@<span data-username>username</span></h1>
+          <p class="muted small mb-0">
+            <span data-email></span>
+            <span class="mx-2" aria-hidden="true">·</span>
+            Joined <span data-joined></span>
+            <span class="mx-2" aria-hidden="true">·</span>
+            <span data-count>0</span> published
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary btn-pill" href="articles.html?new=1">Write an article</a>
+          <button id="logout-profile" type="button" class="btn btn-outline-soft btn-pill">Log out</button>
+        </div>
       </div>
-      <div class="view-toggle" role="group" aria-label="Layout">
-        <button type="button" class="view-btn active" data-view="grid" aria-pressed="true" aria-label="Grid view">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        </button>
-        <button type="button" class="view-btn" data-view="list" aria-pressed="false" aria-label="List view">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-        </button>
-      </div>
-    </div>
 
-    <section id="panel-posts" role="tabpanel" aria-labelledby="tab-posts">
-      <div id="my-posts" class="profile-grid view-grid" aria-live="polite"><p class="muted">Loading…</p></div>
+      <div class="section-head mt-5">
+        <p class="eyebrow">Your articles</p>
+        <h2 class="section-title">Published by you</h2>
+      </div>
+      <div id="my-articles" class="article-list" aria-live="polite">
+        <p class="muted">Loading your articles…</p>
+      </div>
     </section>
-    <section id="panel-resources" role="tabpanel" aria-labelledby="tab-resources" hidden>
-      <div id="my-resources" class="profile-grid view-grid" aria-live="polite"><p class="muted">Loading…</p></div>
-    </section>
+
   </main>
 
   <footer class="site-footer">
@@ -107,51 +100,70 @@
         <img class="brand-logo-icon" src="assets/logo-icon.png" alt="" aria-hidden="true" height="32">
         <p class="mb-0 muted small">© <span id="year"></span> The Coded Adventures</p>
       </div>
-      <div class="social-links small">
-        <a href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener" aria-label="YouTube">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9L15.6 12z"/></svg>
-          <span>YouTube</span>
-        </a>
-        <a href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-          <span>Instagram</span>
-        </a>
+      <div class="d-flex gap-3 small">
+        <a href="https://www.youtube.com/@TheCodedAdventures" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/the.coded.adventure/" target="_blank" rel="noopener">Instagram</a>
       </div>
     </div>
   </footer>
 
-  <!-- Edit profile -->
-  <div class="modal fade" id="profile-modal" tabindex="-1" aria-labelledby="profile-modal-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+  <!-- Edit-article modal -->
+  <div class="modal fade" id="edit-modal" tabindex="-1" aria-labelledby="edit-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
       <div class="modal-content">
-        <form id="profile-form" novalidate>
+        <form id="edit-form" novalidate>
           <div class="modal-header">
-            <h5 class="modal-title" id="profile-modal-title">Edit profile</h5>
+            <div>
+              <h5 class="modal-title" id="edit-title">Edit article</h5>
+              <p class="muted small mb-0 mt-1">Changes update the "Edited" date.</p>
+            </div>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <div id="pm-avatar-preview" class="profile-avatar-wrap"></div>
-              <div class="flex-grow-1">
-                <label for="pm-avatar" class="form-label mb-1">Profile picture</label>
-                <input id="pm-avatar" name="avatar" type="file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif">
-                <div class="form-text">PNG, JPG, WEBP or GIF, up to 2 MB.</div>
-                <div class="invalid-feedback d-block" data-for="avatar"></div>
+            <div class="mb-4">
+              <label for="edit-title-input" class="form-label">Title</label>
+              <input id="edit-title-input" name="title" type="text" class="form-control" maxlength="200" required>
+              <div class="d-flex justify-content-between">
+                <div class="invalid-feedback" data-for="title"></div>
+                <div id="edit-title-count" class="char-count">0 / 200</div>
               </div>
             </div>
-            <label for="pm-bio" class="form-label">Bio</label>
-            <textarea id="pm-bio" name="bio" class="form-control" rows="3" maxlength="160" placeholder="A line about you"></textarea>
-            <div class="d-flex justify-content-between">
-              <div class="invalid-feedback" data-for="bio"></div>
-              <div id="pm-bio-count" class="char-count">0 / 160</div>
+            <div class="mb-2">
+              <label for="edit-content" class="form-label">Content</label>
+              <textarea id="edit-content" name="content" class="form-control" rows="8" maxlength="2000" required></textarea>
+              <div class="d-flex justify-content-between">
+                <div class="invalid-feedback" data-for="content"></div>
+                <div id="edit-content-count" class="char-count">0 / 2000</div>
+              </div>
             </div>
-            <div class="px-0"><div id="pm-status" class="form-status" role="status" aria-live="polite"></div></div>
           </div>
+          <div class="px-4 pb-0"><div id="edit-status" class="form-status" role="status" aria-live="polite"></div></div>
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-soft btn-pill" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-pill">Save profile</button>
+            <button type="submit" class="btn btn-primary btn-pill">Save changes</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div class="modal fade" id="delete-modal" tabindex="-1" aria-labelledby="delete-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="delete-title">Delete this article?</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-1 fw-semibold" id="delete-article-title"></p>
+          <p class="muted mb-0">This removes the article and its attachments for everyone. It can't be undone.</p>
+          <div class="px-0 pt-3"><div id="delete-status" class="form-status" role="status" aria-live="polite"></div></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-soft btn-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="confirm-delete" class="btn btn-danger-soft btn-pill">Delete article</button>
+        </div>
       </div>
     </div>
   </div>
@@ -160,12 +172,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/backend.js" defer></script>
-  <script src="js/ui.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="js/posts.js" defer></script>
-  <script src="js/resources.js" defer></script>
   <script src="js/auth.js" defer></script>
-  <script src="js/compose.js" defer></script>
   <script src="js/profile.js" defer></script>
 </body>
 </html>
