@@ -6,6 +6,7 @@
   "use strict";
 
   const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+  const WELCOME_KEY = "tca-just-logged-in";
 
   const esc = (value = "") =>
     String(value).replace(/[&<>"']/g, (c) => ({
@@ -44,10 +45,22 @@
     document.querySelectorAll("[data-username]").forEach((el) => (el.textContent = profile ? profile.username : ""));
   };
 
+  // The welcome banner shows once, straight after logging in or signing up, then hides.
+  const showWelcome = (profile) => {
+    const banner = document.getElementById("welcome-banner");
+    let flagged = false;
+    try { flagged = sessionStorage.getItem(WELCOME_KEY) === "1"; } catch (_) { /* private mode */ }
+    if (!banner || !profile || !flagged) return;
+    try { sessionStorage.removeItem(WELCOME_KEY); } catch (_) { /* private mode */ }
+    banner.hidden = false;
+    setTimeout(() => { banner.hidden = true; }, 5000);
+  };
+
   const handleSession = async (session) => {
     const profile = session ? await loadProfile(session.user.id) : null;
     renderHeader(profile);
     applyAuthVisibility(profile);
+    showWelcome(profile);
     document.dispatchEvent(new CustomEvent("tca:auth-changed", { detail: { profile } }));
   };
 
@@ -124,6 +137,7 @@
         if (error) throw error;
 
         if (res.session) {
+          try { sessionStorage.setItem(WELCOME_KEY, "1"); } catch (_) { /* private mode */ }
           setStatus(registerForm, "success", "Account created. Taking you to the home page…");
           setTimeout(() => { location.href = "index.html"; }, 900);
         } else {
@@ -145,19 +159,30 @@
       if (!sb()) return notConfigured(loginForm);
 
       const data = Object.fromEntries(new FormData(loginForm));
-      const email = (data.email || "").trim().toLowerCase();
+      const identifier = (data.identifier || "").trim().toLowerCase();
+      const isName = identifier !== "" && !identifier.includes("@");
       let ok = true;
 
-      setFieldError(loginForm, "email", isEmail(email) ? "" : "Please enter a valid email.");
-      if (!isEmail(email)) ok = false;
+      const validId = isName ? USERNAME_RE.test(identifier) : isEmail(identifier);
+      setFieldError(loginForm, "identifier", validId ? "" : "Enter your email or username.");
+      if (!validId) ok = false;
       setFieldError(loginForm, "password", data.password ? "" : "Please enter your password.");
       if (!data.password) ok = false;
       if (!ok) return setStatus(loginForm, "error", "Please fix the highlighted fields.");
 
       setBusy(loginForm, true);
       try {
+        // A username is looked up to its email; an unknown username reads as a wrong password.
+        let email = identifier;
+        if (isName) {
+          const { data: found, error: lookupErr } = await sb().rpc("email_for_username", { p_username: identifier });
+          if (lookupErr) throw lookupErr;
+          if (!found) throw new Error("Invalid login credentials");
+          email = found;
+        }
         const { error } = await sb().auth.signInWithPassword({ email, password: data.password });
         if (error) throw error;
+        try { sessionStorage.setItem(WELCOME_KEY, "1"); } catch (_) { /* private mode */ }
         setStatus(loginForm, "success", "Logged in. Taking you to the home page…");
         setTimeout(() => { location.href = "index.html"; }, 700);
       } catch (err) {

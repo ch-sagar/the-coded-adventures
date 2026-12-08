@@ -141,3 +141,42 @@ create policy "authors delete own attachments"
     bucket_id = 'attachments'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+
+-- ---------------------------------------------------------------
+-- Resources: anyone can read; logged-in users add their own
+-- ---------------------------------------------------------------
+create table if not exists public.resources (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references public.profiles (id) on delete cascade,
+  author_username text not null,
+  type text not null check (char_length(type) between 1 and 30),
+  tags text[] not null default '{}',
+  title text not null check (char_length(title) between 1 and 100),
+  description text not null check (char_length(description) between 1 and 500),
+  url text not null check (char_length(url) <= 2048 and url ~* '^https?://[^\s]+$'),
+  created_at timestamptz not null default now(),
+  constraint resources_tags_allowed check (tags <@ array['AI','Data Structure','DevOps','Cloud','Web Development']::text[])
+);
+
+alter table public.resources enable row level security;
+
+drop policy if exists "resources are public" on public.resources;
+create policy "resources are public"
+  on public.resources for select
+  using (true);
+
+drop policy if exists "logged-in users add resources as themselves" on public.resources;
+create policy "logged-in users add resources as themselves"
+  on public.resources for insert
+  to authenticated
+  with check (
+    auth.uid() = author_id
+    and author_username = (select p.username from public.profiles p where p.id = auth.uid())
+  );
+
+drop policy if exists "authors delete own resources" on public.resources;
+create policy "authors delete own resources"
+  on public.resources for delete
+  to authenticated
+  using (auth.uid() = author_id);

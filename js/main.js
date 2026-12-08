@@ -34,7 +34,30 @@
   const excerpt = (text, max = 180) =>
     text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
 
-  window.TCA = { escapeHTML, formatDate, dateLine, excerpt };
+  // First uploaded image is the article's cover; null means show the placeholder design.
+  const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+  const coverFor = (a) => {
+    const list = Array.isArray(a.attachments) ? a.attachments : [];
+    const img = list.find((f) => IMAGE_EXT.test(f.name || ""));
+    return img ? img.url : null;
+  };
+
+  // Placeholder cover: colours picked from the title, so each post looks a little different.
+  const placeholderStyle = (seed = "") => {
+    let h = 0;
+    for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return `background:linear-gradient(135deg,hsl(${h} 75% 62%),hsl(${(h + 50) % 360} 70% 42%))`;
+  };
+
+  const avatarHTML = (url, name, size = "") => url
+    ? `<img class="avatar ${size}" src="${escapeHTML(url)}" alt="" loading="lazy">`
+    : `<span class="avatar avatar--initial ${size}" aria-hidden="true">${escapeHTML((name || "?").charAt(0).toUpperCase())}</span>`;
+
+  const imagesFor = (a) => (Array.isArray(a.attachments) ? a.attachments : [])
+    .filter((f) => IMAGE_EXT.test(f.name || ""))
+    .map((f) => f.url);
+
+  window.TCA = { escapeHTML, formatDate, dateLine, excerpt, coverFor, imagesFor, placeholderStyle, avatarHTML };
 
   /* ---------- Theme ---------- */
   const systemPrefersDark = () =>
@@ -76,8 +99,10 @@
       <div class="col-md-6 col-lg-4">
         <article class="res-card">
           ${r.type ? `<span class="tag">${escapeHTML(r.type)}</span>` : ""}
+          ${(r.tags || []).map((t) => `<span class="tag">${escapeHTML(t)}</span>`).join("")}
           <h3>${escapeHTML(r.title)}</h3>
           <p>${escapeHTML(r.description)}</p>
+          ${r.author_username ? `<p class="muted small mb-0">by @${escapeHTML(r.author_username)}</p>` : ""}
           ${r.url ? `<a class="res-link" href="${escapeHTML(r.url)}" target="_blank" rel="noopener">Open →</a>` : ""}
         </article>
       </div>`).join("");
@@ -125,6 +150,7 @@
       return;
     }
     renderArticles(data || []);
+    openFromHash();
   };
 
   /* ---------- Read popup (anyone can open an article) ---------- */
@@ -147,6 +173,12 @@
     window.bootstrap?.Modal.getOrCreateInstance(modalEl).show();
   };
 
+  // Links like articles.html#<id> (from the home feed or a profile) open that article.
+  const openFromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id && articleCache.has(id)) openArticle(id);
+  };
+
   document.getElementById("articles-list")?.addEventListener("click", (e) => {
     const item = e.target.closest("[data-article-id]");
     if (item) openArticle(item.dataset.articleId);
@@ -158,12 +190,26 @@
   /* ---------- Init ---------- */
   initTheme();
 
-  if (document.getElementById("resources-grid")) {
-    fetch("data/content.json", { cache: "no-cache" })
+  // Resources: ones added by members (database) first, then the site picks (content.json).
+  const loadResources = async () => {
+    const picks = fetch("data/content.json", { cache: "no-cache" })
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then((data) => renderResources(data.resources || []))
-      .catch((err) => { console.error("Could not load resources:", err); renderResources([]); });
-  }
+      .then((data) => data.resources || [])
+      .catch((err) => { console.error("Could not load resources:", err); return []; });
+    const added = window.tcaClient
+      ? window.tcaClient.from("resources")
+          .select("id, type, tags, title, description, url, author_username, created_at")
+          .order("created_at", { ascending: false })
+          .limit(100)
+          .then(({ data, error }) => { if (error) { console.error(error); return []; } return data || []; })
+      : Promise.resolve([]);
+    const [picksList, addedList] = await Promise.all([picks, added]);
+    renderResources([...addedList, ...picksList]);
+  };
+
+  document.addEventListener("tca:resource-added", loadResources);
+
+  if (document.getElementById("resources-grid")) loadResources();
 
   if (document.getElementById("articles-list")) loadArticles();
 
