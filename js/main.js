@@ -88,25 +88,57 @@
   };
 
   /* ---------- Resources (home page) ---------- */
+  // Fixed-size cards. Long text is trimmed on the card and shown in full in a popup.
+  const resourceCache = new Map();
+
+  const openResourceDetail = (id) => {
+    const r = resourceCache.get(id);
+    const modalEl = document.getElementById("resource-detail-modal");
+    if (!r || !modalEl) return;
+    document.getElementById("resource-detail-title").textContent = r.title;
+    document.getElementById("resource-detail-meta").textContent =
+      r.author_username ? `Shared by @${r.author_username}` : "";
+    document.getElementById("resource-detail-desc").textContent = r.description;
+    const tags = [r.type, ...(r.tags || [])].filter(Boolean);
+    document.getElementById("resource-detail-tags").innerHTML =
+      tags.map((t) => `<span class="tag">${escapeHTML(t)}</span>`).join("");
+    const link = document.getElementById("resource-detail-link");
+    link.href = r.url || "#";
+    link.hidden = !r.url;
+    window.bootstrap?.Modal.getOrCreateInstance(modalEl).show();
+  };
+
   const renderResources = (items = []) => {
     const grid = document.getElementById("resources-grid");
     if (!grid) return;
+    resourceCache.clear();
     if (!items.length) {
-      grid.innerHTML = '<div class="col-12"><p class="muted">Resources are on their way.</p></div>';
+      grid.innerHTML = '<div class="col-12"><p class="muted">No resources yet. Be the first to add one.</p></div>';
       return;
     }
+    items.forEach((r) => resourceCache.set(String(r.id), r));
     grid.innerHTML = items.map((r) => `
       <div class="col-md-6 col-lg-4">
-        <article class="res-card">
+        <article class="res-card" data-resource-id="${escapeHTML(String(r.id))}" tabindex="0" role="button"
+                 aria-label="Open details for ${escapeHTML(r.title)}">
           ${r.type ? `<span class="tag">${escapeHTML(r.type)}</span>` : ""}
-          ${(r.tags || []).map((t) => `<span class="tag">${escapeHTML(t)}</span>`).join("")}
           <h3>${escapeHTML(r.title)}</h3>
-          <p>${escapeHTML(r.description)}</p>
+          <p class="res-desc">${escapeHTML(r.description)}</p>
           ${r.author_username ? `<p class="muted small mb-0">by @${escapeHTML(r.author_username)}</p>` : ""}
-          ${r.url ? `<a class="res-link" href="${escapeHTML(r.url)}" target="_blank" rel="noopener">Open →</a>` : ""}
+          <span class="res-more">Details →</span>
         </article>
       </div>`).join("");
   };
+
+  document.getElementById("resources-grid")?.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-resource-id]");
+    if (card) openResourceDetail(card.dataset.resourceId);
+  });
+  document.getElementById("resources-grid")?.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest("[data-resource-id]");
+    if (card) { e.preventDefault(); openResourceDetail(card.dataset.resourceId); }
+  });
 
   /* ---------- Articles (articles page) ---------- */
   const articleCache = new Map();

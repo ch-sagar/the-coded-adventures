@@ -1,5 +1,6 @@
-/* Profile page: the logged-in user's own articles (list or grid) with edit and delete,
-   plus profile picture and bio. Row-level security also enforces ownership on the server.
+/* Profile page (logged-in only): profile info and picture, the user's articles (list or grid)
+   and the resources they added, each with a three-dot menu for Edit and Delete.
+   Row-level security also enforces ownership on the server.
 */
 (() => {
   "use strict";
@@ -14,14 +15,19 @@
   const CONTENT_MAX = 2000;
   const BIO_MAX = 160;
   const AVATAR_MAX_MB = 2;
+  const RES_TITLE_MAX = 100;
+  const RES_DESC_MAX = 500;
   const VIEW_KEY = "tca-profile-view";
   const PRESET_AVATARS = [1, 2, 3, 4, 5, 6].map((n) => `assets/avatars/avatar-${n}.png`);
 
   let user = null;        // { id, email }
   let profile = null;     // { username, created_at, bio, avatar_url }
   let articles = [];
-  let pendingDelete = null;
+  let resources = [];
+  let pendingDelete = null;     // article
+  let pendingResourceDelete = null;
   let view = "list";
+  let tab = "articles";
 
   const $ = (sel) => document.querySelector(sel);
   const bootstrapModal = (el) => window.bootstrap?.Modal.getOrCreateInstance(el);
@@ -37,6 +43,19 @@
     const i = url.indexOf(marker);
     return i === -1 ? null : decodeURIComponent(url.slice(i + marker.length));
   };
+
+  // Three-dot menu: Edit and Delete sit behind the button, not on the row itself.
+  const itemMenu = (label, kind, id) => `
+    <div class="dropdown item-menu-wrap">
+      <button type="button" class="item-menu-btn" data-bs-toggle="dropdown" aria-expanded="false"
+              aria-label="More options for ${escapeHTML(label)}" title="More options">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end item-menu">
+        <li><button class="dropdown-item" type="button" data-action="edit" data-kind="${kind}" data-id="${escapeHTML(id)}">Edit</button></li>
+        <li><button class="dropdown-item text-danger" type="button" data-action="delete" data-kind="${kind}" data-id="${escapeHTML(id)}">Delete</button></li>
+      </ul>
+    </div>`;
 
   /* ---------- Profile info, avatar and bio ---------- */
   const paintAvatar = () => {
@@ -61,6 +80,12 @@
       .eq("id", user.id)
       .maybeSingle();
     profile = data;
+
+    // Rename the page after the username: browser title, nav label and heading.
+    if (profile?.username) {
+      document.title = `@${profile.username} · The Coded Adventures`;
+      document.querySelectorAll("[data-nav-profile]").forEach((el) => (el.textContent = `@${profile.username}`));
+    }
 
     document.querySelectorAll("[data-username]").forEach((el) => (el.textContent = profile?.username || ""));
     document.querySelectorAll("[data-email]").forEach((el) => (el.textContent = user.email || ""));
@@ -190,6 +215,28 @@
     }
   });
 
+  /* ---------- Tabs (Articles / Resources) ---------- */
+  const showTab = (name) => {
+    tab = name;
+    document.querySelectorAll("[data-tab]").forEach((b) => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    $("#pane-articles").hidden = name !== "articles";
+    $("#pane-resources").hidden = name !== "resources";
+    $("#articles-view-toggle").hidden = name !== "articles";
+  };
+
+  document.querySelectorAll("[data-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => showTab(btn.dataset.tab));
+  });
+
+  const setCounts = () => {
+    document.querySelectorAll("[data-count-articles]").forEach((el) => (el.textContent = articles.length));
+    document.querySelectorAll("[data-count-resources]").forEach((el) => (el.textContent = resources.length));
+  };
+
   /* ---------- Load articles ---------- */
   const loadMyArticles = async () => {
     if (!user) return;
@@ -203,11 +250,28 @@
       return;
     }
     articles = data || [];
-    document.querySelectorAll("[data-count]").forEach((el) => (el.textContent = articles.length));
-    render();
+    setCounts();
+    renderArticles();
   };
 
-  /* ---------- Render (list or grid) ---------- */
+  /* ---------- Load resources ---------- */
+  const loadMyResources = async () => {
+    if (!user) return;
+    const { data, error } = await sb()
+      .from("resources")
+      .select("id, type, tags, title, description, url, created_at")
+      .eq("author_id", user.id)
+      .order("created_at", { ascending: false });
+    if (error) {
+      $("#my-resources").innerHTML = '<p class="muted">Your resources could not be loaded right now.</p>';
+      return;
+    }
+    resources = data || [];
+    setCounts();
+    renderResources();
+  };
+
+  /* ---------- Render articles (list or grid) ---------- */
   const listItem = (a) => `
     <article class="my-article" data-id="${escapeHTML(a.id)}">
       <div class="flex-grow-1 min-w-0">
@@ -217,10 +281,7 @@
         </h3>
         <p class="mb-0 muted">${escapeHTML(excerpt(a.content, 140))}</p>
       </div>
-      <div class="my-article-actions">
-        <button type="button" class="btn btn-outline-soft btn-pill btn-sm" data-action="edit">Edit</button>
-        <button type="button" class="btn btn-outline-soft btn-pill btn-sm btn-danger-text" data-action="delete">Delete</button>
-      </div>
+      ${itemMenu(a.title, "article", a.id)}
     </article>`;
 
   const gridItem = (a) => {
@@ -232,10 +293,9 @@
     <article class="grid-item" data-id="${escapeHTML(a.id)}">
       <a class="grid-link" href="articles.html#${escapeHTML(a.id)}" aria-label="Read ${escapeHTML(a.title)}">${media}</a>
       <div class="grid-meta">
-        <h3 class="grid-title">${escapeHTML(a.title)}</h3>
-        <div class="grid-actions">
-          <button type="button" class="btn btn-outline-soft btn-pill btn-sm" data-action="edit">Edit</button>
-          <button type="button" class="btn btn-outline-soft btn-pill btn-sm btn-danger-text" data-action="delete">Delete</button>
+        <div class="my-article-head">
+          <h3 class="grid-title">${escapeHTML(a.title)}</h3>
+          ${itemMenu(a.title, "article", a.id)}
         </div>
       </div>
     </article>`;
@@ -247,12 +307,12 @@
       b.setAttribute("aria-pressed", String(b.dataset.view === view)));
   };
 
-  const render = () => {
+  const renderArticles = () => {
     applyView();
     if (!articles.length) {
       root.innerHTML = `
         <div class="empty-state">
-          <p class="mb-2">You haven't published anything yet.</p>
+          <p class="mb-2">You haven't published any articles yet.</p>
           <a class="btn btn-primary btn-pill" href="articles.html?new=1">Write your first article</a>
         </div>`;
       return;
@@ -260,11 +320,35 @@
     root.innerHTML = articles.map(view === "grid" ? gridItem : listItem).join("");
   };
 
+  /* ---------- Render resources ---------- */
+  const renderResources = () => {
+    const box = $("#my-resources");
+    if (!resources.length) {
+      box.innerHTML = `
+        <div class="empty-state">
+          <p class="mb-2">You haven't added any resources yet.</p>
+          <p class="muted small mb-0">Use the + button on the home page to add one.</p>
+        </div>`;
+      return;
+    }
+    box.innerHTML = resources.map((r) => `
+      <article class="my-resource" data-id="${escapeHTML(r.id)}">
+        <div class="flex-grow-1 min-w-0">
+          <p class="article-date mb-1">${escapeHTML(r.type || "Resource")}</p>
+          <h3 class="my-resource-title">
+            <a href="${escapeHTML(r.url)}" target="_blank" rel="noopener" class="text-reset">${escapeHTML(r.title)}</a>
+          </h3>
+          <p class="mb-0 muted">${escapeHTML(excerpt(r.description, 140))}</p>
+        </div>
+        ${itemMenu(r.title, "resource", r.id)}
+      </article>`).join("");
+  };
+
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
       view = btn.dataset.view;
       try { localStorage.setItem(VIEW_KEY, view); } catch (_) { /* private mode */ }
-      render();
+      renderArticles();
     });
   });
 
@@ -361,7 +445,7 @@
         if (stErr) throw stErr;
       }
 
-      // 2. Delete the article row (likes and comments go with it).
+      // 2. Delete the article row (likes, clocks and comments go with it).
       const { error } = await sb()
         .from("articles")
         .delete()
@@ -379,21 +463,149 @@
     }
   });
 
-  /* ---------- Wiring ---------- */
-  root.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-action]");
-    if (!btn) return;
-    const id = btn.closest("[data-id]")?.dataset.id;
-    if (btn.dataset.action === "edit") openEdit(id);
-    if (btn.dataset.action === "delete") openDelete(id);
+  /* ---------- Edit resource ---------- */
+  const resEditModalEl = $("#resource-edit-modal");
+  const resEditForm = $("#resource-edit-form");
+  const resTitle = $("#resource-edit-title-input");
+  const resDesc = $("#resource-edit-desc");
+  const resUrl = $("#resource-edit-url");
+  const resEditStatus = $("#resource-edit-status");
+  let editingResourceId = null;
+
+  const updateResCounts = () => {
+    $("#resource-edit-title-count").textContent = `${resTitle.value.length} / ${RES_TITLE_MAX}`;
+    $("#resource-edit-desc-count").textContent = `${resDesc.value.length} / ${RES_DESC_MAX}`;
+  };
+  resTitle.addEventListener("input", updateResCounts);
+  resDesc.addEventListener("input", updateResCounts);
+
+  const setResError = (field, message) => {
+    const el = resEditForm.querySelector(`[data-for="${field}"]`);
+    if (el) el.textContent = message;
+    const input = resEditForm.querySelector(`[name="${field}"]`);
+    if (input) input.classList.toggle("is-invalid", Boolean(message));
+  };
+
+  const openResourceEdit = (id) => {
+    const r = resources.find((x) => x.id === id);
+    if (!r) return;
+    editingResourceId = id;
+    resTitle.value = r.title;
+    resDesc.value = r.description;
+    resUrl.value = r.url;
+    setStatus(resEditStatus, "", "");
+    ["title", "description", "url"].forEach((f) => setResError(f, ""));
+    updateResCounts();
+    bootstrapModal(resEditModalEl).show();
+  };
+
+  const isHttpUrl = (value) => {
+    try {
+      const u = new URL(value);
+      return u.protocol === "http:" || u.protocol === "https:";
+    } catch (_) {
+      return false;
+    }
+  };
+
+  resEditForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const title = resTitle.value.trim();
+    const description = resDesc.value.trim();
+    const url = resUrl.value.trim();
+    let ok = true;
+
+    const titleErr = !title ? "Add a title." : title.length > RES_TITLE_MAX ? `Title must be ${RES_TITLE_MAX} characters or fewer.` : "";
+    setResError("title", titleErr); if (titleErr) ok = false;
+    const descErr = !description ? "Add a description." : description.length > RES_DESC_MAX ? `Description must be ${RES_DESC_MAX} characters or fewer.` : "";
+    setResError("description", descErr); if (descErr) ok = false;
+    const urlErr = !url ? "Add a link to the resource." : !isHttpUrl(url) ? "Enter a full link starting with https://" : "";
+    setResError("url", urlErr); if (urlErr) ok = false;
+    if (!ok) return;
+
+    const btn = resEditForm.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    setStatus(resEditStatus, "", "Saving…");
+    try {
+      const { error } = await sb()
+        .from("resources")
+        .update({ title, description, url })
+        .eq("id", editingResourceId)
+        .eq("author_id", user.id);
+      if (error) throw error;
+      bootstrapModal(resEditModalEl).hide();
+      await loadMyResources();
+    } catch (err) {
+      setStatus(resEditStatus, "error", err.message || "Could not save changes. Please try again.");
+    } finally {
+      btn.disabled = false;
+    }
   });
+
+  /* ---------- Delete resource ---------- */
+  const resDelModalEl = $("#resource-delete-modal");
+  const resDelStatus = $("#resource-delete-status");
+  const confirmResDelete = $("#confirm-resource-delete");
+
+  const openResourceDelete = (id) => {
+    const r = resources.find((x) => x.id === id);
+    if (!r) return;
+    pendingResourceDelete = r;
+    $("#resource-delete-name").textContent = r.title;
+    setStatus(resDelStatus, "", "");
+    bootstrapModal(resDelModalEl).show();
+  };
+
+  confirmResDelete.addEventListener("click", async () => {
+    if (!pendingResourceDelete) return;
+    confirmResDelete.disabled = true;
+    setStatus(resDelStatus, "", "Deleting…");
+    try {
+      const { error } = await sb()
+        .from("resources")
+        .delete()
+        .eq("id", pendingResourceDelete.id)
+        .eq("author_id", user.id);
+      if (error) throw error;
+      pendingResourceDelete = null;
+      bootstrapModal(resDelModalEl).hide();
+      await loadMyResources();
+    } catch (err) {
+      setStatus(resDelStatus, "error", err.message || "Could not delete. Please try again.");
+    } finally {
+      confirmResDelete.disabled = false;
+    }
+  });
+
+  /* ---------- Wiring: three-dot menu actions ---------- */
+  const onMenuAction = (e) => {
+    const btn = e.target.closest("[data-action][data-kind]");
+    if (!btn) return;
+    const { action, kind, id } = btn.dataset;
+    if (kind === "article") {
+      if (action === "edit") openEdit(id);
+      if (action === "delete") openDelete(id);
+    } else if (kind === "resource") {
+      if (action === "edit") openResourceEdit(id);
+      if (action === "delete") openResourceDelete(id);
+    }
+  };
+  root.addEventListener("click", onMenuAction);
+  $("#my-resources").addEventListener("click", onMenuAction);
 
   $("#logout-profile")?.addEventListener("click", () => sb().auth.signOut());
 
+  /* ---------- Logged-out visitors: the profile page is not shown ---------- */
   document.addEventListener("tca:auth-changed", async (e) => {
-    if (!e.detail.profile) { user = null; return; }
+    if (!e.detail.profile) {
+      user = null;
+      // Send them to log in instead of showing a profile.
+      window.location.replace("login.html");
+      return;
+    }
     await loadProfileInfo();
-    await loadMyArticles();
+    await Promise.all([loadMyArticles(), loadMyResources()]);
+    showTab(tab);
   });
 
   document.addEventListener("tca:article-added", loadMyArticles);

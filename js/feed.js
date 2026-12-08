@@ -1,6 +1,6 @@
-/* Home-page feed: articles shown as posts, with like, comment and share.
-   Likes and comments are stored in article_likes and article_comments (RLS: logged-in
-   users only add their own). Logged-out visitors can read and share.
+/* Home-page feed: articles shown as posts, with like, clock it, comment (with replies) and share.
+   Likes, clocks and comments are stored in article_likes, article_clocks and article_comments
+   (RLS: logged-in users only add their own). Logged-out visitors can read and share.
 */
 (() => {
   "use strict";
@@ -15,12 +15,21 @@
     `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
   const HEART = icon('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>');
   const COMMENT = icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
+  const CLOCK = icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
   const SHARE = icon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>');
 
   let user = null;            // { id } when logged in
-  const posts = new Map();    // article id -> { article, avatar, likes, comments, liked }
+  const posts = new Map();    // article id -> { article, avatar, likes, liked, clocks, clocked, comments }
 
   const linkFor = (id) => new URL(`articles.html#${id}`, location.href).href;
+
+  // Restart a CSS animation on a button (used for the like pop and the clock burst).
+  const animate = (btn, cls) => {
+    btn.classList.remove(cls);
+    void btn.offsetWidth;
+    btn.classList.add(cls);
+    setTimeout(() => btn.classList.remove(cls), 700);
+  };
 
   /* ---------- Load ---------- */
   const loadFeed = async () => {
@@ -46,22 +55,30 @@
 
     const ids = articles.map((a) => a.id);
     const names = [...new Set(articles.map((a) => a.author_username))];
-    const [{ data: authors }, { data: likes }, { data: comments }] = await Promise.all([
+    const [{ data: authors }, { data: likes }, { data: clocks }, { data: comments }] = await Promise.all([
       client.from("profiles").select("username, avatar_url").in("username", names),
       client.from("article_likes").select("article_id, user_id").in("article_id", ids),
+      client.from("article_clocks").select("article_id, user_id").in("article_id", ids),
       client.from("article_comments").select("article_id").in("article_id", ids)
     ]);
 
     const avatarBy = new Map((authors || []).map((p) => [p.username, p.avatar_url]));
     posts.clear();
     articles.forEach((a) => posts.set(a.id, {
-      article: a, avatar: avatarBy.get(a.author_username) || null, likes: 0, comments: 0, liked: false
+      article: a, avatar: avatarBy.get(a.author_username) || null,
+      likes: 0, liked: false, clocks: 0, clocked: false, comments: 0
     }));
     (likes || []).forEach((l) => {
       const p = posts.get(l.article_id);
       if (!p) return;
       p.likes += 1;
       if (user && l.user_id === user.id) p.liked = true;
+    });
+    (clocks || []).forEach((c) => {
+      const p = posts.get(c.article_id);
+      if (!p) return;
+      p.clocks += 1;
+      if (user && c.user_id === user.id) p.clocked = true;
     });
     (comments || []).forEach((c) => {
       const p = posts.get(c.article_id);
@@ -103,6 +120,10 @@
         <button type="button" class="post-btn${p.liked ? " is-active" : ""}" data-action="like" aria-pressed="${p.liked}">
           ${HEART}<span data-count="likes">${p.likes}</span><span class="visually-hidden">likes</span>
         </button>
+        <button type="button" class="post-btn${p.clocked ? " is-clocked" : ""}" data-action="clock" aria-pressed="${p.clocked}"
+                title="Clock it">
+          ${CLOCK}<span class="clock-label">Clock it</span><span data-count="clocks">${p.clocks}</span><span class="visually-hidden">clocks</span>
+        </button>
         <button type="button" class="post-btn" data-action="comments" aria-expanded="false">
           ${COMMENT}<span data-count="comments">${p.comments}</span><span class="visually-hidden">comments</span>
         </button>
@@ -121,17 +142,24 @@
       <p class="post-note small muted" aria-live="polite"></p>
       <div class="post-comments" hidden>
         <div class="comment-list small"></div>
-        <form class="comment-form" novalidate>
-          <label class="visually-hidden" for="comment-${escapeHTML(id)}">Write a comment</label>
-          <textarea id="comment-${escapeHTML(id)}" class="form-control" rows="2" maxlength="${COMMENT_MAX}" placeholder="Write a comment…"></textarea>
-          <div class="d-flex justify-content-between align-items-center mt-2">
-            <span class="small muted">Up to ${COMMENT_MAX} characters</span>
-            <button type="submit" class="btn btn-primary btn-pill btn-sm">Comment</button>
-          </div>
-          <div class="form-status small mt-2" role="status"></div>
-        </form>
+        ${commentForm(id, null)}
       </div>
     </article>`;
+  };
+
+  const commentForm = (articleId, parentId) => {
+    const key = parentId || "root";
+    return `
+        <form class="comment-form${parentId ? " comment-reply-form" : ""}" novalidate data-parent="${escapeHTML(parentId || "")}">
+          <label class="visually-hidden" for="comment-${escapeHTML(articleId)}-${key}">${parentId ? "Write a reply" : "Write a comment"}</label>
+          <textarea id="comment-${escapeHTML(articleId)}-${key}" class="form-control" rows="2" maxlength="${COMMENT_MAX}"
+                    placeholder="${parentId ? "Write a reply…" : "Write a comment…"}"></textarea>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="small muted">Up to ${COMMENT_MAX} characters</span>
+            <button type="submit" class="btn btn-primary btn-pill btn-sm">${parentId ? "Reply" : "Comment"}</button>
+          </div>
+          <div class="form-status small mt-2" role="status"></div>
+        </form>`;
   };
 
   const paintLike = (card, p) => {
@@ -139,6 +167,13 @@
     btn.classList.toggle("is-active", p.liked);
     btn.setAttribute("aria-pressed", String(p.liked));
     btn.querySelector('[data-count="likes"]').textContent = p.likes;
+  };
+
+  const paintClock = (card, p) => {
+    const btn = card.querySelector('[data-action="clock"]');
+    btn.classList.toggle("is-clocked", p.clocked);
+    btn.setAttribute("aria-pressed", String(p.clocked));
+    btn.querySelector('[data-count="clocks"]').textContent = p.clocks;
   };
 
   const paintComments = (card, p) => {
@@ -150,13 +185,14 @@
   };
 
   /* ---------- Like ---------- */
-  const toggleLike = async (card, id) => {
+  const toggleLike = async (card, id, btn) => {
     if (!user) return note(card, "Log in to like posts.");
     const p = posts.get(id);
     const was = p.liked;
     p.liked = !was;
     p.likes += was ? -1 : 1;
     paintLike(card, p);
+    if (!was) animate(btn, "is-popping");
 
     const client = window.tcaClient;
     const req = was
@@ -172,30 +208,82 @@
     }
   };
 
-  /* ---------- Comments ---------- */
+  /* ---------- Clock it ---------- */
+  const toggleClock = async (card, id, btn) => {
+    if (!user) return note(card, "Log in to clock posts.");
+    const p = posts.get(id);
+    const was = p.clocked;
+    p.clocked = !was;
+    p.clocks += was ? -1 : 1;
+    paintClock(card, p);
+    if (!was) {
+      animate(btn, "is-popping");
+      animate(btn, "is-bursting");
+    }
+
+    const client = window.tcaClient;
+    const req = was
+      ? client.from("article_clocks").delete().eq("article_id", id).eq("user_id", user.id)
+      : client.from("article_clocks").insert({ article_id: id, user_id: user.id });
+    const { error } = await req;
+    if (error) {
+      console.error(error);
+      p.clocked = was;
+      p.clocks += was ? 1 : -1;
+      paintClock(card, p);
+      note(card, "Could not clock this post. Please try again.");
+    }
+  };
+
+  /* ---------- Comments and replies ---------- */
+  const commentItem = (c, isReply) => `
+      <div class="comment${isReply ? " comment-reply" : ""}" data-comment-id="${escapeHTML(c.id)}">
+        ${avatarHTML(c.author?.avatar_url, c.author?.username, "xs")}
+        <div class="min-w-0 flex-grow-1">
+          <strong>@${escapeHTML(c.author?.username || "user")}</strong>
+          <span class="muted"> · ${escapeHTML(formatDate(c.created_at))}</span>
+          <p class="mb-0 comment-body">${escapeHTML(c.body)}</p>
+          ${user ? `<div class="comment-tools"><button type="button" data-action="reply" data-reply-to="${escapeHTML(c.id)}">Reply</button></div>` : ""}
+        </div>
+      </div>`;
+
   const loadComments = async (card, id) => {
     const list = card.querySelector(".comment-list");
     list.textContent = "Loading comments…";
     const { data, error } = await window.tcaClient
       .from("article_comments")
-      .select("id, body, created_at, author:profiles(username, avatar_url)")
+      .select("id, body, created_at, parent_id, author:profiles(username, avatar_url)")
       .eq("article_id", id)
       .order("created_at", { ascending: true })
-      .limit(200);
+      .limit(500);
     if (error) {
       console.error(error);
       list.textContent = "Comments could not be loaded.";
       return;
     }
-    list.innerHTML = data.length ? data.map((c) => `
-      <div class="comment">
-        ${avatarHTML(c.author?.avatar_url, c.author?.username, "xs")}
-        <div class="min-w-0">
-          <strong>@${escapeHTML(c.author?.username || "user")}</strong>
-          <span class="muted"> · ${escapeHTML(formatDate(c.created_at))}</span>
-          <p class="mb-0 comment-body">${escapeHTML(c.body)}</p>
-        </div>
-      </div>`).join("") : '<p class="muted mb-0">No comments yet. Start the conversation.</p>';
+    if (!data.length) {
+      list.innerHTML = '<p class="muted mb-0">No comments yet. Start the conversation.</p>';
+      return;
+    }
+
+    // Group replies under their parent comment. Replies to replies are kept one level deep.
+    const topLevel = data.filter((c) => !c.parent_id);
+    const repliesBy = new Map();
+    data.filter((c) => c.parent_id).forEach((c) => {
+      if (!repliesBy.has(c.parent_id)) repliesBy.set(c.parent_id, []);
+      repliesBy.get(c.parent_id).push(c);
+    });
+
+    list.innerHTML = topLevel.map((c) => {
+      const replies = repliesBy.get(c.id) || [];
+      return `
+        ${commentItem(c, false)}
+        ${replies.length || user ? `
+        <div class="comment-replies">
+          ${replies.map((r) => commentItem(r, true)).join("")}
+          <div class="reply-slot" data-reply-slot="${escapeHTML(c.id)}" hidden>${commentForm(id, c.id)}</div>
+        </div>` : ""}`;
+    }).join("");
   };
 
   const toggleComments = async (card, id, btn) => {
@@ -206,21 +294,30 @@
     if (open) await loadComments(card, id);
   };
 
+  const openReply = (card, commentId) => {
+    card.querySelectorAll(".reply-slot").forEach((el) => {
+      el.hidden = el.dataset.replySlot !== commentId ? true : !el.hidden;
+    });
+    const slot = card.querySelector(`[data-reply-slot="${CSS.escape(commentId)}"]`);
+    if (slot && !slot.hidden) slot.querySelector("textarea").focus();
+  };
+
   const submitComment = async (form) => {
     const card = form.closest("[data-id]");
     const id = card.dataset.id;
     const status = form.querySelector(".form-status");
     const field = form.querySelector("textarea");
     const body = field.value.trim();
+    const parentId = form.dataset.parent || null;
 
-    if (!user) return (status.textContent = "Log in to comment.");
+    if (!user) return (status.textContent = parentId ? "Log in to reply." : "Log in to comment.");
     if (!body) return (status.textContent = "Write something first.");
     if (body.length > COMMENT_MAX) return (status.textContent = `Keep comments to ${COMMENT_MAX} characters or fewer.`);
 
     status.textContent = "Posting…";
-    const { error } = await window.tcaClient
-      .from("article_comments")
-      .insert({ article_id: id, user_id: user.id, body });
+    const row = { article_id: id, user_id: user.id, body };
+    if (parentId) row.parent_id = parentId;
+    const { error } = await window.tcaClient.from("article_comments").insert(row);
     if (error) {
       console.error(error);
       status.textContent = "Could not post your comment. Please try again.";
@@ -270,10 +367,12 @@
     if (!card) return;
     const id = card.dataset.id;
     switch (btn.dataset.action) {
-      case "like": return toggleLike(card, id);
+      case "like": return toggleLike(card, id, btn);
+      case "clock": return toggleClock(card, id, btn);
       case "comments": return toggleComments(card, id, btn);
       case "share": return toggleShare(card, btn);
       case "copy": return copyLink(card);
+      case "reply": return openReply(card, btn.dataset.replyTo);
     }
   });
 
