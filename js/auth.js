@@ -18,7 +18,7 @@
 
   /* ---------- Profile and header ---------- */
   const loadProfile = async (userId) => {
-    const { data, error } = await sb().from("profiles").select("username").eq("id", userId).maybeSingle();
+    const { data, error } = await sb().from("profiles").select("username, is_admin").eq("id", userId).maybeSingle();
     if (error) console.error(error);
     return data || null;
   };
@@ -42,6 +42,8 @@
   // Elements marked data-auth="in" show only when logged in; data-auth="out" only when logged out.
   const applyAuthVisibility = (profile) => {
     document.querySelectorAll('[data-auth="in"]').forEach((el) => (el.hidden = !profile));
+    // The Admin tab shows only for admin accounts (codey).
+    document.querySelectorAll("[data-admin]").forEach((el) => (el.hidden = !profile?.is_admin));
     document.querySelectorAll('[data-auth="out"]').forEach((el) => (el.hidden = Boolean(profile)));
     document.querySelectorAll("[data-username]").forEach((el) => (el.textContent = profile ? profile.username : ""));
   };
@@ -125,6 +127,12 @@
         if (taken) {
           setFieldError(registerForm, "username", "That username is already taken.");
           return setStatus(registerForm, "error", "Please choose another username.");
+        }
+
+        // Stop new sign-ups once the user limit is reached (the database enforces this too).
+        const { data: status } = await sb().rpc("registration_status");
+        if (status && status.open === false) {
+          return setStatus(registerForm, "error", "Sorry, the user quota is full at the moment. Please try again later.");
         }
 
         const { data: res, error } = await sb().auth.signUp({

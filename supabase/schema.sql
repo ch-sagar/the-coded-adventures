@@ -180,3 +180,95 @@ create policy "authors delete own resources"
   on public.resources for delete
   to authenticated
   using (auth.uid() = author_id);
+
+
+-- ---------------------------------------------------------------
+-- Site settings, user limit and admin (applied to the live project)
+-- ---------------------------------------------------------------
+create table if not exists public.site_settings (
+  key text primary key,
+  value integer not null
+);
+insert into public.site_settings (key, value) values ('max_users', 10) on conflict (key) do nothing;
+alter table public.site_settings enable row level security;
+drop policy if exists "settings are public" on public.site_settings;
+create policy "settings are public" on public.site_settings for select using (true);
+
+alter table public.profiles add column if not exists is_admin boolean not null default false;
+update public.profiles set is_admin = true where username = 'codey';
+
+-- Users may change only their own bio and picture (not username or is_admin)
+revoke update on public.profiles from authenticated;
+grant update (bio, avatar_url) on public.profiles to authenticated;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select p.is_admin from public.profiles p where p.id = auth.uid()), false)
+$$;
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform pg_advisory_xact_lock(42);
+  if (select count(*) from public.profiles) >= (select value from public.site_settings where key = 'max_users') then
+    raise exception 'Sorry, the user quota is full at the moment. Please try again later.' using errcode = 'P0001';
+  end if;
+  insert into public.profiles (id, username)
+  values (new.id, lower(new.raw_user_meta_data ->> 'username'));
+  return new;
+end;
+$$;
+
+create or replace function public.registration_status() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'open', (select count(*) from public.profiles) < (select value from public.site_settings where key = 'max_users'),
+    'max_users', (select value from public.site_settings where key = 'max_users')
+  )
+$$;
+
+create or replace function public.admin_set_max_users(n integer) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  if n < 1 or n > 100000 then raise exception 'Enter a number between 1 and 100000'; end if;
+  update public.site_settings set value = n where key = 'max_users';
+end;
+$$;
+
+create or replace function public.admin_list_users()
+returns table (id uuid, username text, email text, created_at timestamptz, is_admin boolean, articles bigint, resources bigint)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  return query
+    select p.id, p.username, u.email::text, p.created_at, p.is_admin,
+      (select count(*) from public.articles a where a.author_id = p.id),
+      (select count(*) from public.resources r where r.author_id = p.id)
+    from public.profiles p
+    left join auth.users u on u.id = p.id
+    order by p.created_at desc;
+end;
+$$;
+
+create or replace function public.admin_delete_user(uid uuid) returns void
+language plpgsql security definer set search_path = public, auth, storage as $$
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  if uid = auth.uid() then raise exception 'You cannot delete your own admin account'; end if;
+  if exists (select 1 from public.profiles where id = uid and is_admin) then
+    raise exception 'Admin accounts cannot be deleted';
+  end if;
+  delete from storage.objects where bucket_id in ('attachments', 'avatars') and (storage.foldername(name))[1] = uid::text;
+  delete from auth.users where id = uid;
+end;
+$$;
+
+revoke execute on function public.is_admin() from public, anon;
+revoke execute on function public.admin_set_max_users(integer) from public, anon;
+revoke execute on function public.admin_list_users() from public, anon;
+revoke execute on function public.admin_delete_user(uuid) from public, anon;
+grant execute on function public.admin_set_max_users(integer) to authenticated;
+grant execute on function public.admin_list_users() to authenticated;
+grant execute on function public.admin_delete_user(uuid) to authenticated;
+grant execute on function public.registration_status() to anon, authenticated;

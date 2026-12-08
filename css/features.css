@@ -485,3 +485,8 @@ button.article-item:focus-visible { outline: 2px solid var(--tca-text); outline-
 .md-preview p, .md-preview ul, .md-preview ol, .md-preview blockquote, .md-preview pre { margin-bottom: .5rem; }
 .md-preview h1, .md-preview h2, .md-preview h3, .md-preview h4 { font-size: 1.05rem; font-weight: 600; margin: .4em 0; }
 .md-preview img { max-height: 120px; object-fit: cover; }
+
+/* ---------- Admin page ---------- */
+.admin-page { max-width: 960px; margin: 0 auto; }
+.admin-section { margin-top: 2.5rem; }
+.admin-table td, .admin-table th { vertical-align: middle; }
