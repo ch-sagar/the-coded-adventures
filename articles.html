@@ -57,9 +57,15 @@
         <p class="eyebrow">Posts</p>
         <h1 class="page-title">Writing from the community</h1>
       </div>
-      <button class="btn-add" type="button" data-open-compose aria-label="Write a post" title="Write a post">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
+      <div class="dropdown add-menu">
+        <button class="btn-add dropdown-toggle-plain" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Add new" title="Add new">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><button class="dropdown-item" type="button" data-open-compose>Article</button></li>
+          <li><button class="dropdown-item" type="button" data-open-resource>Resource</button></li>
+        </ul>
+      </div>
     </header>
     <div id="articles-list" class="post-feed" aria-live="polite">
       <p class="muted">Loading posts…</p>

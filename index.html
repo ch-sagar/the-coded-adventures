@@ -54,7 +54,7 @@
   <main id="main">
 
     <!-- Welcome: logged-in -->
-    <section class="container pt-4" data-auth="in" hidden>
+    <section id="welcome-banner" class="container pt-4" hidden>
       <div class="welcome-banner">
         <div>
           <p class="eyebrow mb-1">Welcome back</p>
@@ -98,9 +98,6 @@
           <p class="eyebrow">Resources</p>
           <h2>Tools and references, shared by the community</h2>
         </div>
-        <button id="add-resource-btn" class="btn-add" type="button" aria-label="Add a resource" title="Add a resource">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
       </header>
       <div id="resources-grid" class="row g-4" aria-live="polite">
         <div class="col-12"><p class="muted">Loading resources…</p></div>
@@ -114,7 +111,18 @@
           <p class="eyebrow">Latest posts</p>
           <h2>From the community</h2>
         </div>
-        <a class="link-btn" href="articles.html">See all posts →</a>
+        <div class="d-flex align-items-center gap-3">
+          <a class="link-btn" href="articles.html">See all posts →</a>
+          <div class="dropdown add-menu">
+            <button class="btn-add dropdown-toggle-plain" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Add new" title="Add new">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><button class="dropdown-item" type="button" data-open-compose>Article</button></li>
+              <li><button class="dropdown-item" type="button" data-open-resource>Resource</button></li>
+            </ul>
+          </div>
+        </div>
       </header>
       <div id="articles-list" class="post-feed" data-limit="6" aria-live="polite">
         <p class="muted">Loading posts…</p>

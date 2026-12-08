@@ -262,3 +262,13 @@
   .anim-pop, .anim-tick, .float-heart { animation: none !important; }
   .toast-msg, .p-tile-overlay, .act-btn { transition: none !important; }
 }
+
+/* ---------- Plus dropdown toggle (icon only, no caret) ---------- */
+.dropdown-toggle-plain::after { display: none; }
+
+/* ---------- Resource tags ---------- */
+.tag-row { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .25rem; }
+.tag-chip {
+  font-size: .75rem; padding: .15rem .55rem; border-radius: 999px;
+  border: 1px solid var(--tca-border, rgba(0,0,0,.15)); color: var(--tca-muted, #666);
+}
