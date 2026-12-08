@@ -14,6 +14,6 @@
   window.tcaClient = configured ? window.supabase.createClient(cfg.url, cfg.anonKey) : null;
 
   if (!configured) {
-    console.warn("The Coded Adventures: backend not configured. Set js/config.js.");
+    console.warn("The Coded Adventure: backend not configured. Set js/config.js.");
   }
 })();

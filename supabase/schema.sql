@@ -1,4 +1,4 @@
--- The Coded Adventures: database schema
+-- The Coded Adventure: database schema
 -- Run once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
 -- Safe to re-run for the policies if you adjust them (drop and recreate them first).
 

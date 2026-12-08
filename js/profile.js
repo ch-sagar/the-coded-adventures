@@ -83,7 +83,7 @@
 
     // Rename the page after the username: browser title, nav label and heading.
     if (profile?.username) {
-      document.title = `@${profile.username} · The Coded Adventures`;
+      document.title = `@${profile.username} · The Coded Adventure`;
       document.querySelectorAll("[data-nav-profile]").forEach((el) => (el.textContent = `@${profile.username}`));
     }
 

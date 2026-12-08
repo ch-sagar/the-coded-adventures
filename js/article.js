@@ -26,7 +26,7 @@
     if (error) console.error(error);
     if (error || !a) return notFound();
 
-    document.title = `${a.title} · The Coded Adventures`;
+    document.title = `${a.title} · The Coded Adventure`;
     const files = Array.isArray(a.attachments) ? a.attachments : [];
     view.innerHTML = `
       <h1 class="page-title mb-2">${escapeHTML(a.title)}</h1>

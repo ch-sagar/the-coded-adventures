@@ -1,4 +1,4 @@
-# The Coded Adventures: website
+# The Coded Adventure: website
 
 Minimal, black-and-white site built with HTML, CSS, JavaScript, Bootstrap 5 and Supabase (free tier).
 No build step. Hosted on GitHub Pages.

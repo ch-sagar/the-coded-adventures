@@ -1,4 +1,4 @@
-/* The Coded Adventures: shared site behaviour (every page)
+/* The Coded Adventure: shared site behaviour (every page)
    1. Dark / light switch, remembered per visitor
    2. Resources from data/content.json (home page)
    3. Article list from the database (articles page) with a read popup
