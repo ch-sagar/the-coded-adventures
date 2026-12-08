@@ -153,7 +153,7 @@
           setStatus(registerForm, "success", "Account created. Taking you to the home page…");
           setTimeout(() => { location.href = "index.html"; }, 900);
         } else {
-          setStatus(registerForm, "success", "Almost done. Check your email to confirm your account, then log in.");
+          setStatus(registerForm, "success", `Confirm via your email to proceed. We've sent a confirmation link to ${email}. Open it, then log in.`);
         }
       } catch (err) {
         setStatus(registerForm, "error", err.message || "Something went wrong. Please try again.");
