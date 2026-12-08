@@ -139,7 +139,7 @@
           email,
           password,
           options: {
-            data: { username },
+            data: { username, avatar_url: data.avatar || undefined },
             emailRedirectTo: new URL("login.html", location.href).href
           }
         });

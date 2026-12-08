@@ -495,3 +495,12 @@ button.article-item:focus-visible { outline: 2px solid var(--tca-text); outline-
 .welcome-banner--compact { padding: .9rem 1.1rem; gap: .9rem; border-radius: 12px; }
 .welcome-banner--compact .eyebrow { font-size: .7rem; margin-bottom: .15rem !important; }
 .welcome-banner--compact .welcome-title { font-size: 1rem; }
+
+/* Default picture choice on the register page */
+.avatar-choice { position: relative; }
+.avatar-choice label { cursor: pointer; display: block; }
+.avatar-choice input:checked + label { outline: 2px solid var(--tca-text); outline-offset: 2px; }
+.avatar-choice input:focus-visible + label { outline: 2px solid var(--tca-text); outline-offset: 3px; }
+.avatar-none { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--tca-border); border-radius: 50%; aspect-ratio: 1; font-weight: 600; color: var(--tca-muted); }
+.avatar-choice .avatar-preset { width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: 50%; }
+.avatar-choice-group { grid-template-columns: repeat(7, 1fr); }
