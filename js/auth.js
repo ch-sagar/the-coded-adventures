@@ -43,26 +43,10 @@
     }
   };
 
-  // One-time welcome after logging in or registering (flag lives for this browser tab only).
-  const markJustLoggedIn = () => {
-    try { sessionStorage.setItem("tca-just-logged-in", "1"); } catch (_) { /* storage blocked */ }
-  };
-  const showWelcomeOnce = () => {
-    const banner = document.getElementById("welcome-banner");
-    let pending = false;
-    try { pending = sessionStorage.getItem("tca-just-logged-in") === "1"; } catch (_) { /* storage blocked */ }
-    if (!banner || !pending) return;
-    try { sessionStorage.removeItem("tca-just-logged-in"); } catch (_) { /* storage blocked */ }
-    banner.hidden = false;
-    setTimeout(() => { banner.hidden = true; }, 5000);
-  };
-
   const handleSession = async (session) => {
     const profile = session ? await loadProfile(session.user.id) : null;
     renderHeader(profile);
     applyAuthVisibility(profile);
-    if (profile) showWelcomeOnce();
-    else document.getElementById("welcome-banner")?.setAttribute("hidden", "");
     document.dispatchEvent(new CustomEvent("tca:auth-changed", {
       detail: { profile, userId: session ? session.user.id : null }
     }));
@@ -141,7 +125,6 @@
         if (error) throw error;
 
         if (res.session) {
-          markJustLoggedIn();
           setStatus(registerForm, "success", "Account created. Taking you to the home page…");
           setTimeout(() => { location.href = "index.html"; }, 900);
         } else {
@@ -187,7 +170,6 @@
         const { error } = await sb().auth.signInWithPassword({ email, password });
         if (error) throw error;
 
-        markJustLoggedIn();
         setStatus(loginForm, "success", "Logged in. Taking you back…");
         setTimeout(() => { location.href = nextPage(); }, 600);
       } catch (err) {

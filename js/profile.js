@@ -140,10 +140,7 @@
   };
   tabs.forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
 
-  const VIEW_KEY = "tca-profile-view";
-
-  // Only changes classes and button state (no re-render).
-  const applyView = (view) => {
+  const setView = (view) => {
     document.querySelectorAll(".view-btn").forEach((b) => {
       const on = b.dataset.view === view;
       b.classList.toggle("active", on);
@@ -154,20 +151,10 @@
       el.classList.toggle("view-grid", view === "grid");
       el.classList.toggle("view-list", view === "list");
     });
-  };
-
-  const setView = (view) => {
-    applyView(view);
-    try { localStorage.setItem(VIEW_KEY, view); } catch (_) { /* storage blocked: keep going */ }
     renderPosts();
     renderResources();
   };
   document.querySelectorAll(".view-btn").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
-
-  // Default is list; the last choice is remembered in this browser.
-  let initialView = "list";
-  try { initialView = localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list"; } catch (_) { /* default */ }
-  applyView(initialView);
 
   /* ---------- Clicks ---------- */
   document.getElementById("my-posts").addEventListener("click", (e) => {
@@ -211,29 +198,6 @@
   const pStatus = document.getElementById("pm-status");
   const pPreview = document.getElementById("pm-avatar-preview");
   let pendingAvatar = null;
-  let pendingPreset = null;
-
-  // Default pictures, stored as absolute URLs so they work from any page.
-  const PRESETS = [1, 2, 3, 4, 5, 6].map((n) => new URL(`assets/avatars/avatar-${n}.png`, location.href).href);
-  const presetBox = document.getElementById("avatar-presets");
-
-  const renderPresets = (current) => {
-    presetBox.innerHTML = PRESETS.map((url, i) => {
-      const on = url === current;
-      return `<button type="button" class="avatar-preset" role="radio" aria-checked="${on}" aria-label="Default picture ${i + 1}" data-preset="${url}"><img src="${url}" alt=""></button>`;
-    }).join("");
-  };
-
-  presetBox.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-preset]");
-    if (!btn) return;
-    pendingPreset = btn.dataset.preset;
-    pendingAvatar = null;
-    pFile.value = "";
-    document.querySelector('[data-for="avatar"]').textContent = "";
-    renderPresets(pendingPreset);
-    pPreview.innerHTML = P().avatarHTML(pendingPreset, profile?.username, "avatar-lg");
-  });
 
   const updateBioCount = () => { document.getElementById("pm-bio-count").textContent = `${pBio.value.length} / 160`; };
   pBio.addEventListener("input", updateBioCount);
@@ -241,9 +205,7 @@
   document.getElementById("open-profile-edit").addEventListener("click", () => {
     pBio.value = profile?.bio || "";
     pendingAvatar = null;
-    pendingPreset = null;
     pFile.value = "";
-    renderPresets(profile?.avatar_url);
     pPreview.innerHTML = P().avatarHTML(profile?.avatar_url, profile?.username, "avatar-lg");
     pStatus.className = "form-status";
     pStatus.textContent = "";
@@ -258,8 +220,6 @@
     if (!f) return;
     if (f.size > 2 * 1024 * 1024) { err.textContent = "Please choose an image under 2 MB."; pFile.value = ""; return; }
     pendingAvatar = f;
-    pendingPreset = null;
-    renderPresets(null);
     pPreview.innerHTML = `<img class="avatar avatar-lg" src="${URL.createObjectURL(f)}" alt="">`;
   });
 
@@ -277,8 +237,6 @@
         const { error: upErr } = await sb().storage.from("avatars").upload(path, pendingAvatar, { upsert: false });
         if (upErr) throw upErr;
         update.avatar_url = sb().storage.from("avatars").getPublicUrl(path).data.publicUrl;
-      } else if (pendingPreset) {
-        update.avatar_url = pendingPreset;
       }
       const { error } = await sb().from("profiles").update(update).eq("id", me);
       if (error) throw error;

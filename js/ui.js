@@ -174,60 +174,30 @@
             <a class="btn btn-primary btn-pill" href="login.html">Log in</a>
           </div>
           <div id="resource-fields">
-            <div class="row g-3 mb-3">
-              <div class="col-md-6">
-                <label for="res-type" class="form-label">Type</label>
-                <select id="res-type" name="type" class="form-select">
-                  <option value="">Choose a type</option>
-                  <option value="Code">Code</option>
-                  <option value="Guide">Guide</option>
-                  <option value="Reading">Reading</option>
-                  <option value="Tools">Tools</option>
-                  <option value="Other">Other</option>
-                </select>
-                <div class="invalid-feedback" data-for="type"></div>
-              </div>
-              <div class="col-md-6" id="res-type-other-wrap" hidden>
-                <label for="res-type-other" class="form-label">Your type</label>
-                <input id="res-type-other" name="typeOther" class="form-control" maxlength="30">
-                <div class="invalid-feedback" data-for="typeOther"></div>
-              </div>
-            </div>
-            <div class="mb-3">
-              <span class="form-label d-block">Tags <span class="muted small">(optional)</span></span>
-              <div class="tag-picker">
-                <input type="checkbox" class="btn-check" name="tags" value="AI" id="tag-ai" autocomplete="off">
-                <label class="btn btn-outline-soft btn-sm btn-pill" for="tag-ai">AI</label>
-                <input type="checkbox" class="btn-check" name="tags" value="Data Structure" id="tag-ds" autocomplete="off">
-                <label class="btn btn-outline-soft btn-sm btn-pill" for="tag-ds">Data Structure</label>
-                <input type="checkbox" class="btn-check" name="tags" value="DevOps" id="tag-devops" autocomplete="off">
-                <label class="btn btn-outline-soft btn-sm btn-pill" for="tag-devops">DevOps</label>
-                <input type="checkbox" class="btn-check" name="tags" value="Cloud" id="tag-cloud" autocomplete="off">
-                <label class="btn btn-outline-soft btn-sm btn-pill" for="tag-cloud">Cloud</label>
-                <input type="checkbox" class="btn-check" name="tags" value="Web Development" id="tag-web" autocomplete="off">
-                <label class="btn btn-outline-soft btn-sm btn-pill" for="tag-web">Web Development</label>
-              </div>
-            </div>
             <div class="mb-3">
               <label for="res-title" class="form-label">Title</label>
-              <input id="res-title" name="title" class="form-control" maxlength="100" required>
-              <div class="d-flex justify-content-between">
-                <div class="invalid-feedback" data-for="title"></div>
-                <div id="res-title-count" class="char-count">0 / 100</div>
-              </div>
+              <input id="res-title" name="title" class="form-control" maxlength="120" required>
+              <div class="invalid-feedback" data-for="title"></div>
             </div>
-            <div class="mb-3">
-              <label for="res-desc" class="form-label">Description</label>
-              <textarea id="res-desc" name="description" class="form-control" rows="5" maxlength="500" required></textarea>
-              <div class="d-flex justify-content-between">
-                <div class="invalid-feedback" data-for="description"></div>
-                <div id="res-desc-count" class="char-count">0 / 500</div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-5">
+                <label for="res-kind" class="form-label">Type</label>
+                <input id="res-kind" name="kind" class="form-control" maxlength="24" placeholder="Guide, Tool, Video…">
+                <div class="invalid-feedback" data-for="kind"></div>
+              </div>
+              <div class="col-md-7">
+                <label for="res-url" class="form-label">Link <span class="muted small">(optional)</span></label>
+                <input id="res-url" name="url" type="url" class="form-control" placeholder="https://…">
+                <div class="invalid-feedback" data-for="url"></div>
               </div>
             </div>
             <div class="mb-2">
-              <label for="res-url" class="form-label">Link</label>
-              <input id="res-url" name="url" type="url" class="form-control" placeholder="https://" required>
-              <div class="invalid-feedback" data-for="url"></div>
+              <label for="res-desc" class="form-label">Description</label>
+              <textarea id="res-desc" name="description" class="form-control" rows="6" maxlength="1000" required></textarea>
+              <div class="d-flex justify-content-between">
+                <div class="invalid-feedback" data-for="description"></div>
+                <div id="res-desc-count" class="char-count">0 / 1000</div>
+              </div>
             </div>
           </div>
           <div class="px-0 pt-2"><div id="resource-status" class="form-status" role="status" aria-live="polite"></div></div>
